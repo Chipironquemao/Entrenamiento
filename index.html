@@ -174,8 +174,8 @@ body[data-theme=lavanda]{--bg1:#ddd3f6;--bg2:#f7f4ff;--bg3:#e8dcf8}
 .banner b{font-weight:600}
 
 /* Barra inferior */
-.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),536px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:30px;background:rgba(255,255,255,.82);border:1px solid var(--line);box-shadow:0 10px 34px rgba(22,26,36,.13);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:40}
-.tab{text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:24px;font-size:12px;font-weight:600;color:var(--muted);transition:background .15s,color .15s}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),536px);display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px;border-radius:30px;background:rgba(255,255,255,.82);border:1px solid var(--line);box-shadow:0 10px 34px rgba(22,26,36,.13);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:40}
+.tab{text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:24px;font-size:11px;font-weight:600;color:var(--muted);transition:background .15s,color .15s}
 .tab svg{width:22px;height:22px}
 .tab.on{background:var(--ink);color:#fff}
 
@@ -234,6 +234,48 @@ body[data-theme=lavanda]{--bg1:#ddd3f6;--bg2:#f7f4ff;--bg3:#e8dcf8}
 .day-sec:first-child{margin-top:0}
 .sheet .rows{background:var(--card)}
 @media (min-width:700px){.app{padding-top:34px}}
+
+.meter .sub{font-size:12.5px;color:var(--muted);margin-top:7px}
+
+/* Entrenador */
+.coach-view{padding-bottom:84px}
+.coach-intro{text-align:center;padding:18px 6px 6px}
+.coach-intro .spark{width:54px;height:54px;border-radius:18px;background:var(--ink);color:#fff;display:grid;place-items:center;margin:0 auto 14px}
+.coach-intro .spark svg{width:28px;height:28px}
+.coach-intro h2{font-family:var(--font-display);font-size:24px;font-weight:700;letter-spacing:-.02em;margin-bottom:8px}
+.coach-intro p{color:var(--muted);font-size:15px;max-width:34ch;margin:0 auto 18px}
+.chips-col{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.chips-col .chip{justify-content:center;text-align:center}
+.chat{display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:88%;padding:11px 15px;border-radius:20px;font-size:15.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble.user{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:6px}
+.bubble.model{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.bubble.err{color:var(--danger);border-color:var(--danger-line)}
+.bubble.typing{display:flex;gap:5px;padding:15px 18px}
+.bubble.typing i{width:7px;height:7px;border-radius:50%;background:var(--faint);animation:blink 1.2s infinite both}
+.bubble.typing i:nth-child(2){animation-delay:.2s}.bubble.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.bubble.typing i{animation:none;opacity:.6}}
+.chat-tools{text-align:center;margin-top:14px}
+.prop{align-self:stretch;background:var(--card);border:1px solid var(--line-strong);border-left:4px solid var(--long);border-radius:18px;padding:14px 15px}
+.prop.applied{border-left-color:var(--good)}
+.prop.dismissed,.prop.undone{opacity:.6;border-left-color:var(--faint)}
+.prop.review{border-left-color:var(--recovery)}
+.pb-k{font-size:12.5px;font-weight:600;color:var(--muted)}
+.prop h4{font-family:var(--font-display);font-size:18px;font-weight:700;letter-spacing:-.01em;margin:2px 0 4px}
+.pb-sub{font-size:13.5px;color:var(--muted);margin-top:6px}
+.pb-note{font-size:14px;margin-top:6px}
+.pb-list{list-style:none;margin:6px 0 0;padding:0;font-size:14.5px;display:flex;flex-direction:column;gap:3px}
+.pb-rt{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+.pb-rt summary{cursor:pointer;display:flex;flex-direction:column;gap:1px;list-style:none}
+.pb-rt summary::-webkit-details-marker{display:none}
+.pb-rt summary span{font-size:13px;color:var(--muted)}
+.pb-foot{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.composer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),536px);display:flex;gap:8px;align-items:flex-end;padding:7px 7px 7px 16px;border-radius:26px;background:rgba(255,255,255,.94);border:1px solid var(--line-strong);box-shadow:0 8px 28px rgba(22,26,36,.12);z-index:39}
+.composer textarea{flex:1;border:0;background:transparent;resize:none;font:inherit;font-size:16px;line-height:1.4;padding:9px 0;max-height:130px;outline:none;color:var(--ink);min-height:24px}
+.composer .send{width:42px;height:42px;flex:none;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}
+.composer .send:disabled{opacity:.4}
+.composer .send svg{width:20px;height:20px}
 
 </style>
 </head>
@@ -349,6 +391,7 @@ const ICON = {
   list: _i('<path d="M5 6h14M5 12h14M5 18h9"/>'),
   book: _i('<path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v13H6.5A1.5 1.5 0 0 0 5 18.5zM5 18.5A1.5 1.5 0 0 0 6.5 20H19v-3"/>'),
   copy: _i('<rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>'),
+  up: _i('<path d="M12 19V5M6 11l6-6 6 6" stroke-width="2.4"/>'),
   sparkle: _i('<path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18l-1.8-5.4L4.5 10.8 10.2 9z"/>'),
   user: _i('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5"/>'),
 };
@@ -594,16 +637,16 @@ ACT['sign-out'] = async () => { await sb.auth.signOut(); location.reload(); };
    ===================================================================== */
 const APP_NAME = 'Mi entrenamiento';
 const KINDS = {
-  easy: ['Rodaje suave', 'var(--run)'], long: ['Tirada larga', 'var(--long)'], quality: ['Calidad', 'var(--quality)'],
-  race: ['Carrera', 'var(--race)'], recovery: ['Recuperación', 'var(--recovery)'], cross: ['Cruzado', 'var(--cross)'], other: ['Otro', 'var(--gym)']
+  easy: ['Suave', 'var(--run)'], long: ['Larga', 'var(--long)'], quality: ['Intensa', 'var(--quality)'],
+  race: ['Competición', 'var(--race)'], recovery: ['Descanso activo', 'var(--recovery)'], cross: ['Otro deporte', 'var(--cross)'], other: ['Fuerza u otro', 'var(--gym)']
 };
 const KIND_OPTS = Object.entries(KINDS).map(([k, v]) => [k, v[0]]);
-const SPORTS = [['running', 'Correr'], ['triathlon', 'Triatlón'], ['cycling', 'Ciclismo'], ['swimming', 'Natación'], ['health', 'Salud'], ['other', 'Otro']];
+const SPORTS = [['gym', 'Gimnasio'], ['running', 'Correr'], ['cycling', 'Ciclismo'], ['swimming', 'Natación'], ['triathlon', 'Triatlón'], ['health', 'Salud'], ['other', 'Otro']];
 const ACT_TYPES = [['running', 'Correr'], ['walking', 'Caminar'], ['cycling', 'Bici'], ['swimming', 'Natación'], ['hiking', 'Senderismo'], ['other', 'Otra']];
 const ACT_LABEL = Object.fromEntries(ACT_TYPES);
 const THEMES = [['niebla', 'Niebla', '#dce6f8', '#e6e2f6'], ['perla', 'Perla', '#e9e9ee', '#efeff3'], ['cielo', 'Cielo', '#cfe5fb', '#dbeefa'],
   ['salvia', 'Salvia', '#d6ebd9', '#e2efdc'], ['arena', 'Arena', '#efdfc4', '#f3e8d6'], ['melocoton', 'Melocotón', '#fbd9c8', '#fbe6d3'], ['lavanda', 'Lavanda', '#ddd3f6', '#e8dcf8']];
-const ROUTES = ['hoy', 'calendario', 'plan', 'sueno', 'ajustes'];
+const ROUTES = ['hoy', 'calendario', 'plan', 'coach', 'sueno', 'ajustes'];
 
 const S = {
   goals: [], sessions: [], acts: [], sleep: [], workouts: [], routines: [], settings: {},
@@ -658,8 +701,11 @@ function weekStats() {
   const ws = mondayOf(todayStr()), we = addDays(ws, 6);
   const km = S.acts.filter(a => a.type === 'running' && a.date >= ws && a.date <= we).reduce((s, a) => s + Number(a.distance_km || 0), 0);
   const plannedKm = S.sessions.filter(s => s.date >= ws && s.date <= we && s.status !== 'skipped').reduce((s, x) => s + Number(x.distance_km || 0), 0);
-  const gym = S.workouts.filter(w => { const d = workoutDate(w); return d >= ws && d <= we; }).length;
-  return { km, plannedKm, gym, gymTarget: S.settings.weekly_gym_target || 3 };
+  const wk = S.workouts.filter(w => { const d = workoutDate(w); return d >= ws && d <= we; }), gym = wk.length;
+  const wa = S.acts.filter(a => a.date >= ws && a.date <= we);
+  const sec = wa.reduce((s, a) => s + Number(a.duration_sec || 0), 0) + wk.reduce((s, w) => s + Number(w.duration_sec || 0), 0);
+  const plan = S.sessions.filter(s => s.date >= ws && s.date <= we && s.status !== 'skipped');
+  return { km, plannedKm, gym, gymTarget: S.settings.weekly_gym_target || 3, sec, count: wa.length + gym, planned: plan.length, planDone: plan.filter(s => s.status === 'done').length };
 }
 function targetChips(g) {
   const t = g.target || {}, c = [];
@@ -696,12 +742,12 @@ const qdots = q => `<span class="qdots" aria-label="Calidad ${q || 0} de 5">${[1
 const pageTop = (title, sub, gear = true) => `<header class="top"><div><h1>${esc(title)}</h1>${sub ? `<p class="sub">${esc(sub)}</p>` : ''}</div>
   ${gear ? `<a class="icon-btn" href="#ajustes" aria-label="Ajustes">${ICON.gear}</a>` : ''}</header>`;
 function buildShell() {
-  const tabs = [['hoy', 'Hoy', 'home'], ['calendario', 'Calendario', 'calendar'], ['plan', 'Plan', 'plan'], ['sueno', 'Sueño', 'moon']];
+  const tabs = [['hoy', 'Hoy', 'home'], ['calendario', 'Calendario', 'calendar'], ['plan', 'Plan', 'plan'], ['coach', 'Entrenador', 'sparkle'], ['sueno', 'Sueño', 'moon']];
   $('#app').innerHTML = `<div class="app"><div id="view"></div></div>
     <nav class="tabbar" aria-label="Secciones">${tabs.map(([r, l, i]) => `<a class="tab" href="#${r}" data-tab="${r}">${ICON[i]}<span>${l}</span></a>`).join('')}</nav>`;
 }
 function render() {
-  const views = { hoy: viewHoy, calendario: viewCal, plan: viewPlan, sueno: viewSleep, ajustes: viewSettings };
+  const views = { hoy: viewHoy, calendario: viewCal, plan: viewPlan, coach: viewCoach, sueno: viewSleep, ajustes: viewSettings };
   $('#view').innerHTML = (views[S.route] || viewHoy)();
   $$('.tab').forEach(t => { const on = t.dataset.tab === S.route; t.classList.toggle('on', on); if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
 }
@@ -739,7 +785,7 @@ function endedBanner() {
 }
 function heroHTML(g) {
   if (!g) return `<section class="hero hero-empty"><h2>Sin objetivo activo</h2>
-    <p>Añade una carrera o una meta y verás aquí la cuenta atrás.</p><button class="btn small light" data-act="goal-new">Añadir objetivo</button></section>`;
+    <p>Puede ser una carrera, una marca, ganar fuerza o simplemente ponerte en forma. Si tiene fecha, verás aquí la cuenta atrás.</p><button class="btn small light" data-act="goal-new">Añadir objetivo</button></section>`;
   const t = todayStr(), chips = targetChips(g).map(c => `<span class="tag">${esc(c)}</span>`).join('');
   let big = '', weeks = '', foot = '';
   if (g.target_date) {
@@ -756,11 +802,12 @@ function heroHTML(g) {
     ${n ? `<div class="next"><b>Próxima:</b> ${esc(dateWeekdayShort(n.date))}, ${esc(n.title)}${sessionMeta(n) ? ', ' + esc(sessionMeta(n)) : ''}</div>` : ''}</section>`;
 }
 function metersHTML(w) {
-  const kmTarget = w.plannedKm > 0 ? w.plannedKm : (Number(S.settings.weekly_km_target) || 0);
-  const kmPct = kmTarget ? clamp(w.km / kmTarget * 100, 0, 100) : 0, gPct = clamp(w.gym / w.gymTarget * 100, 0, 100);
+  const gPct = clamp(w.gym / w.gymTarget * 100, 0, 100), pPct = w.planned ? clamp(w.planDone / w.planned * 100, 0, 100) : 0;
+  const hrs = w.sec >= 3600 ? `${Math.floor(w.sec / 3600)} h ${pad2(Math.round(w.sec % 3600 / 60))}` : `${Math.round(w.sec / 60)} min`;
+  const sub = [w.count ? `${w.count} ${w.count === 1 ? 'sesión' : 'sesiones'}` : '', w.km > 0 ? `${fmtNum(w.km)} km` : ''].filter(Boolean).join(', ');
   return `<div class="meters">
-    <div class="card meter"><div class="k">Kilómetros esta semana</div><div class="v">${fmtNum(w.km)}${kmTarget ? ` <small>de ${fmtNum(kmTarget)} km</small>` : ' <small>km</small>'}</div><div class="bar"><i style="width:${kmPct}%"></i></div></div>
-    <div class="card meter"><div class="k">Gimnasio esta semana</div><div class="v">${w.gym} <small>de ${w.gymTarget} días</small></div><div class="bar"><i style="width:${gPct}%"></i></div></div></div>`;
+    <div class="card meter"><div class="k">Actividad esta semana</div><div class="v">${hrs}</div><div class="bar"><i style="width:${pPct}%"></i></div><div class="sub">${esc(w.planned ? `${w.planDone} de ${w.planned} planificadas` : (sub || 'Sin actividad aún'))}</div></div>
+    <div class="card meter"><div class="k">Gimnasio esta semana</div><div class="v">${w.gym} <small>de ${w.gymTarget} días</small></div><div class="bar"><i style="width:${gPct}%"></i></div><div class="sub">${w.gym >= w.gymTarget ? 'Meta cumplida' : `Faltan ${w.gymTarget - w.gym}`}</div></div></div>`;
 }
 function todayHTML() {
   const t = todayStr(), rows = [];
@@ -885,7 +932,7 @@ function goalCard(g) {
 function viewPlan() {
   const act = S.goals.filter(g => g.status === 'active').sort((a, b) => (a.target_date || '9999').localeCompare(b.target_date || '9999'));
   const fut = S.goals.filter(g => g.status === 'future'), fin = S.goals.filter(g => g.status === 'completed' || g.status === 'archived');
-  let h = pageTop('Plan', 'Tus objetivos y sus sesiones');
+  let h = pageTop('Plan', 'Tus metas y lo que planificas para cada una');
   h += `<h2 class="section-title" style="margin-top:4px">Objetivos activos<button class="btn small" data-act="goal-new">${ICON.plus} Objetivo</button></h2>`;
   h += act.length ? act.map(goalCard).join('') : `<div class="card empty">Todavía no tienes ningún objetivo activo.<br><button class="btn small" data-act="goal-new">Añadir el primero</button></div>`;
   if (fut.length) h += `<h2 class="section-title">A futuro</h2>` + fut.map(goalCard).join('');
@@ -1045,12 +1092,12 @@ function sheetSession(s = {}) {
     <input type="hidden" name="id" value="${esc(s.id || '')}">
     <div class="field"><label for="sGoal">Objetivo</label><select id="sGoal" name="goal_id"><option value="">Sin objetivo</option>${goals.map(g => `<option value="${g.id}"${g.id === gid ? ' selected' : ''}>${esc(g.title)}</option>`).join('')}</select></div>
     <div class="row2"><div class="field"><label for="sDate">Fecha</label><input id="sDate" name="date" type="date" value="${esc(s.date || todayStr())}"></div>
-      <div class="field"><label for="sKind">Tipo</label><select id="sKind" name="kind">${KIND_OPTS.map(([k, l]) => `<option value="${k}"${(s.kind || 'easy') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div></div>
-    <div class="field"><label for="sTitle">Título</label><input id="sTitle" name="title" type="text" placeholder="Rodaje suave" value="${esc(s.title || '')}"></div>
+      <div class="field"><label for="sKind">Tipo</label><select id="sKind" name="kind">${KIND_OPTS.map(([k, l]) => `<option value="${k}"${(s.kind || 'other') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div></div>
+    <div class="field"><label for="sTitle">Título</label><input id="sTitle" name="title" type="text" placeholder="Ej: Pierna, rodaje, natación" value="${esc(s.title || '')}"></div>
     <div class="row3"><div class="field"><label for="sDist">Km</label><input id="sDist" name="distance" type="text" inputmode="decimal" value="${decStr(s.distance_km)}"></div>
       <div class="field"><label for="sDur">Minutos</label><input id="sDur" name="duration" type="number" inputmode="numeric" value="${s.duration_min || ''}"></div>
       <div class="field"><label for="sPace">Ritmo</label><input id="sPace" name="pace" type="text" inputmode="numeric" placeholder="5:30" value="${s.target_pace_sec ? fmtPace(s.target_pace_sec) : ''}"></div></div>
-    <div class="field"><label for="sDesc">Descripción</label><textarea id="sDesc" name="description" placeholder="Ej: 10 min suaves, 4 x 400 m, 10 min suaves">${esc(s.description || '')}</textarea></div>
+    <div class="field"><label for="sDesc">Descripción</label><textarea id="sDesc" name="description" placeholder="Qué hay que hacer en esta sesión">${esc(s.description || '')}</textarea></div>
     <p class="form-err" role="alert"></p>
     <div class="form-actions"><button class="btn block" data-act="sess-save">Guardar</button>
       ${s.id ? '<button class="btn danger block" data-act="sess-delete">Eliminar sesión</button>' : ''}</div>`
@@ -1086,14 +1133,14 @@ function sheetGoal(g = {}) {
   openSheet({
     title: g.id ? 'Editar objetivo' : 'Nuevo objetivo', onOpen: w => linkTimePace(w, 'distance', 'time', 'pace'), html: `
     <input type="hidden" name="id" value="${esc(g.id || '')}">
-    <div class="field"><label for="gTitle">Nombre</label><input id="gTitle" name="title" type="text" placeholder="10K en Berlín" value="${esc(g.title || '')}"></div>
-    <div class="field"><span class="label">Deporte</span>${chipsHTML('sport', SPORTS, g.sport || 'running')}</div>
+    <div class="field"><label for="gTitle">Nombre</label><input id="gTitle" name="title" type="text" placeholder="Ej: Media maratón, ganar fuerza, bajar de peso" value="${esc(g.title || '')}"></div>
+    <div class="field"><span class="label">Deporte</span>${chipsHTML('sport', SPORTS, g.sport || 'other')}</div>
     <div class="field"><span class="label">Estado</span>${chipsHTML('status', [['active', 'Activo'], ['future', 'A futuro']], g.status === 'future' ? 'future' : 'active')}</div>
     <div class="field"><label for="gDate">Fecha (si la tiene)</label><input id="gDate" name="date" type="date" value="${esc(g.target_date || '')}"></div>
     <div class="row3"><div class="field"><label for="gDist">Km</label><input id="gDist" name="distance" type="text" inputmode="decimal" placeholder="10" value="${decStr(t.distance_km)}"></div>
       <div class="field"><label for="gTime">Tiempo</label><input id="gTime" name="time" type="text" inputmode="numeric" placeholder="50:00" value="${t.time_sec ? fmtDuration(t.time_sec) : ''}"></div>
       <div class="field"><label for="gPace">Ritmo</label><input id="gPace" name="pace" type="text" inputmode="numeric" placeholder="5:00" value="${t.pace_sec_per_km ? fmtPace(t.pace_sec_per_km) : ''}"></div></div>
-    <p class="hint">Rellena dos de los tres (distancia, tiempo o ritmo) y calculo el tercero.</p>
+    <p class="hint">Opcional, si tu meta es una marca (una carrera, por ejemplo): rellena dos de los tres y calculo el tercero.</p>
     <div class="field"><label for="gNotes">Notas</label><textarea id="gNotes" name="notes">${esc(g.notes || '')}</textarea></div>
     <p class="form-err" role="alert"></p>
     <div class="form-actions"><button class="btn block" data-act="goal-save">Guardar</button>
@@ -1110,7 +1157,7 @@ ACT['goal-save'] = el => withBusy(el, async () => {
   const target = {}; if (dist) target.distance_km = dist; if (sec) target.time_sec = sec; if (pace) target.pace_sec_per_km = pace;
   const old = id ? S.goals.find(g => g.id === id) : null;
   const status = chipValue(w, 'status') || 'active';
-  const row = { title, sport: chipValue(w, 'sport') || 'running', status: old && ['completed', 'archived'].includes(old.status) ? old.status : status, target_date: val(w, 'date') || null, target, notes: val(w, 'notes').trim() || null };
+  const row = { title, sport: chipValue(w, 'sport') || 'other', status: old && ['completed', 'archived'].includes(old.status) ? old.status : status, target_date: val(w, 'date') || null, target, notes: val(w, 'notes').trim() || null };
   if (id) await db.update('goals', id, row); else await db.insert('goals', row);
   closeSheet(); toast('Objetivo guardado'); await reload();
 });
@@ -1169,6 +1216,348 @@ ACT['sleep-delete'] = async el => {
   if (!await confirmDialog({ title: '¿Eliminar este registro?', ok: 'Eliminar', danger: true })) return;
   await db.remove('sleep_nights', val(el.closest('.sheet-wrap'), 'id')); closeSheet(); toast('Registro eliminado'); await reload();
 };
+
+
+/* =====================================================================
+   ENTRENADOR (Gemini)
+   Chat que lee tus datos y propone metas, planes y rutinas de gimnasio.
+   Nada cambia hasta que pulsas "Aplicar", y todo se puede deshacer.
+   ===================================================================== */
+S.coach = { msgs: lsGet('mi.coach.chat') || [], props: {}, loaded: false, loading: false, busy: false, draft: '', lib: null };
+const saveChat = () => lsSet('mi.coach.chat', S.coach.msgs.slice(-40));
+const normName = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const SPORT_KEYS = SPORTS.map(x => x[0]);
+const WD_NAMES = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) && !isNaN(parseDate(s));
+const intIn = (v, a, b, d = null) => { const n = Math.round(Number(v)); return isFinite(n) && n >= a && n <= b ? n : d; };
+const numIn = (v, a, b) => { const n = numOrNull(v); return n != null && n >= a && n <= b ? n : null; };
+const txt = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
+
+async function coachLoad() {
+  const c = S.coach; if (c.loading) return; c.loading = true;
+  try {
+    const rows = await db.all('coach_proposals', q => q.order('created_at', { ascending: false }).order('id'));
+    c.props = Object.fromEntries(rows.map(r => [r.id, r])); c.loaded = true;
+  } catch (e) { c.loaded = true; c.loadErr = errMsg(e); }
+  c.loading = false; if (S.route === 'coach') coachRerender();
+}
+
+/* ---------- Contexto que se le manda al entrenador ---------- */
+async function coachContext() {
+  const t = todayStr(), since30 = addDays(t, -30), since60 = addDays(t, -60);
+  const [lib, rexs, sets] = await Promise.all([
+    db.all('exercises', q => q.eq('archived', false).order('name')),
+    db.all('routine_exercises', q => q.order('position')),
+    db.all('workout_sets', q => q.gte('created_at', since60 + 'T00:00:00'), 'exercise_id,workout_id,weight_kg,reps,kind,created_at'),
+  ]);
+  S.coach.lib = lib;
+  const nameOf = Object.fromEntries(lib.map(e => [e.id, e.name]));
+  const routines = S.routines.map(r => ({
+    nombre: r.name, dias: r.weekdays, notas: r.notes || null,
+    ejercicios: rexs.filter(x => x.routine_id === r.id).map(x => ({ nombre: nameOf[x.exercise_id] || '?', series: x.sets, rep_min: x.rep_min, rep_max: x.rep_max, descanso_s: x.rest_sec, peso_kg: x.target_weight_kg }))
+  }));
+  const prog = {};
+  sets.filter(s => s.kind !== 'warmup' && s.weight_kg != null && s.reps != null).forEach(s => {
+    const n = nameOf[s.exercise_id] || '?', p = prog[n] || (prog[n] = { sesiones: new Set(), mejor: null, ultimo: null });
+    p.sesiones.add(s.workout_id);
+    const v = Number(s.weight_kg) * (1 + Number(s.reps) / 30);
+    if (!p.mejor || v > p.mejor.v) p.mejor = { v, peso_kg: Number(s.weight_kg), reps: s.reps };
+    if (!p.ultimo || s.created_at > p.ultimo.at) p.ultimo = { at: s.created_at, peso_kg: Number(s.weight_kg), reps: s.reps };
+  });
+  const progreso = Object.entries(prog).slice(0, 40).map(([n, p]) => ({ ejercicio: n, sesiones: p.sesiones.size, mejor_serie: { peso_kg: p.mejor.peso_kg, reps: p.mejor.reps }, ultima_serie: { peso_kg: p.ultimo.peso_kg, reps: p.ultimo.reps } }));
+  const last14 = S.sleep.filter(n => n.date >= addDays(t, -14));
+  return {
+    hoy: t, dia_semana: WD_NAMES[isoWeekday(t) - 1], lunes_de_esta_semana: mondayOf(t),
+    ajustes: { dias_gimnasio_por_semana: S.settings.weekly_gym_target, km_semanales: S.settings.weekly_km_target },
+    metas: S.goals.filter(g => g.status !== 'archived').slice(-12).map(g => ({ id: g.id, titulo: g.title, deporte: g.sport, estado: g.status, fecha: g.target_date, marca: g.target, notas: g.notes, resultado: g.result })),
+    sesiones_planificadas: S.sessions.filter(s => s.date >= addDays(t, -14) && s.date <= addDays(t, 42)).map(s => ({ meta_id: s.goal_id, fecha: s.date, tipo: s.kind, titulo: s.title, estado: s.status, km: s.distance_km, min: s.duration_min })),
+    actividades_ultimos_30_dias: S.acts.filter(a => a.date >= since30).map(a => ({ fecha: a.date, tipo: a.type, titulo: a.title, km: a.distance_km, min: a.duration_sec ? Math.round(a.duration_sec / 60) : null, ritmo: a.avg_pace_sec ? fmtPace(a.avg_pace_sec) + '/km' : null, pulso: a.avg_hr, sensacion: a.feeling })),
+    gimnasio_ultimos_30_dias: S.workouts.filter(w => workoutDate(w) >= since30).map(w => ({ fecha: workoutDate(w), nombre: w.name, min: w.duration_sec ? Math.round(w.duration_sec / 60) : null, sensacion: w.feeling })),
+    progreso_en_ejercicios: progreso,
+    sueno_ultimos_14_dias: last14.map(n => ({ fecha: n.date, horas: +(n.asleep_min / 60).toFixed(1), calidad: n.quality })),
+    rutinas_de_gimnasio_actuales: routines,
+    biblioteca_de_ejercicios: lib.filter(e => !e.user_id).map(e => e.name + ' (' + e.muscle + ')'),
+    ejercicios_propios: lib.filter(e => e.user_id).map(e => e.name),
+  };
+}
+function coachSystem(ctx) {
+  return `Eres el entrenador personal del usuario dentro de su app de entrenamiento. Hablas en español, cercano y claro, sin jerga. Tu trabajo: leer sus datos, analizar su progreso, aconsejar y, cuando te lo pida o encaje, proponer cambios concretos en la app. Sirves para cualquier deporte o meta: gimnasio, carrera, ciclismo, natación, salud general, etc.
+
+REGLAS
+- Usa solo los datos que se te dan; no inventes entrenos ni marcas. Si faltan datos para hacerlo bien (días disponibles, material, nivel, lesiones, fecha de la meta), haz como máximo 3 preguntas cortas y NO propongas acciones todavía. Si el usuario dice "decide tú", asume valores razonables y dilo.
+- Sé prudente: progresión gradual (no más de ~10% de aumento semanal de carga), semanas de descarga cada 3-4 semanas, descanso suficiente. Si el usuario menciona dolor, lesión o síntomas, recomienda parar y consultar a un profesional sanitario; no diagnostiques.
+- Respuestas breves (máximo ~120 palabras en "reply"). Nada de markdown.
+- Los cambios se hacen SOLO mediante "actions". El usuario los verá como propuestas y decidirá si aplicarlos. Máximo 3 acciones por respuesta. Si solo conversas, "actions" va vacío.
+- Nunca digas que algo "ya está hecho": di que lo propones y que debe pulsar Aplicar.
+
+FORMATO DE SALIDA: responde SIEMPRE con un único objeto JSON, sin texto fuera de él ni bloques de código:
+{"reply":"texto para el usuario","actions":[ ... ]}
+
+TIPOS DE ACCIÓN
+1) Crear una meta:
+{"type":"create_goal","title":"...","sport":"gym|running|cycling|swimming|triathlon|health|other","status":"active|future","target_date":"AAAA-MM-DD o null","target":{"distance_km":10,"time_sec":3000,"pace_sec_per_km":300} o null,"notes":"..."}
+2) Planificar sesiones de una meta (calendario):
+{"type":"plan_sessions","title":"resumen corto","goal":"id o título exacto de una meta existente","replace_future":true|false,"sessions":[{"week":0,"weekday":1,"kind":"easy|long|quality|race|recovery|cross|other","title":"...","description":"...","distance_km":null,"duration_min":null,"pace_sec_per_km":null}]}
+   - "week" 0 = la semana actual (la que contiene hoy), 1 = la siguiente, etc. "weekday" 1 = lunes ... 7 = domingo. Las fechas las calcula la app; no escribas fechas. Las sesiones en el pasado se ignoran.
+   - replace_future=true sustituye las sesiones aún no hechas de esa meta desde hoy. Usa false para solo añadir.
+   - kind: easy=suave, long=larga, quality=intensa, race=competición, recovery=descanso activo, cross=otro deporte, other=fuerza u otro.
+   - La meta tiene que existir ya. Si la acabas de proponer con create_goal, avisa en "reply" de que primero debe aplicar la meta y luego pedirte el plan.
+3) Cambiar las rutinas de gimnasio (sustituye todas las actuales; las anteriores se archivan y se pueden recuperar):
+{"type":"gym_routines","title":"resumen corto","routines":[{"name":"Día A: empuje","notes":"...","weekdays":[1,4],"exercises":[{"name":"Press banca","muscle":"pecho","sets":4,"rep_min":6,"rep_max":8,"rest_sec":120,"target_weight_kg":null,"notes":"..."}]}]}
+   - Respeta los días de gimnasio por semana de sus ajustes salvo que pida otra cosa. "weekdays" = días de la semana en que toca esa rutina (1 lunes ... 7 domingo).
+   - Usa los nombres de la biblioteca de ejercicios cuando exista el ejercicio. Máximo 7 rutinas y 12 ejercicios por rutina.
+   - Si hay datos de progreso, ajusta pesos objetivo en consecuencia; si no, deja target_weight_kg en null.
+4) Revisión semanal (se guarda sola en su historial):
+{"type":"review","verdict":"frase de máximo 6 palabras","summary":"2-3 frases","good":["..."],"improve":["..."]}
+
+DATOS DEL USUARIO (JSON, ya actualizados):
+${JSON.stringify(ctx)}`;
+}
+
+/* ---------- Llamada a Gemini ---------- */
+async function geminiChat(system, contents) {
+  const g = lsGet('mi.gemini') || {};
+  if (!g.key || !g.model) throw new Error('NOKEY');
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(g.model)}:generateContent?key=${encodeURIComponent(g.key)}`;
+  const body = JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { temperature: .6, responseMimeType: 'application/json' } });
+  let res, j;
+  for (let i = 0; i < 2; i++) {
+    res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+    j = await res.json().catch(() => ({}));
+    if (res.ok || ![429, 500, 503].includes(res.status)) break;
+    await new Promise(r => setTimeout(r, 2500));
+  }
+  if (!res.ok) {
+    const m = (j.error && j.error.message) || '';
+    if (res.status === 400 && /API key/i.test(m)) throw new Error('Google no reconoce tu clave. Revísala en Ajustes.');
+    if (res.status === 429) throw new Error('Has llegado al límite de uso de Gemini por ahora. Espera un minuto e inténtalo otra vez.');
+    if (res.status === 503 || res.status === 500) throw new Error('Gemini está saturado en este momento. Inténtalo de nuevo en un rato.');
+    throw new Error(m || ('Error ' + res.status));
+  }
+  const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
+  const out = parts.map(p => p.text || '').join('').trim();
+  if (!out) throw new Error('Gemini no devolvió respuesta. Prueba a reformular la pregunta.');
+  return out;
+}
+function parseReply(raw) {
+  let s = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  try { const o = JSON.parse(s); if (o && typeof o === 'object') return { reply: txt(o.reply, 2500), actions: Array.isArray(o.actions) ? o.actions.slice(0, 3) : [] }; } catch (e) { /* texto plano */ }
+  return { reply: raw.slice(0, 2500), actions: [] };
+}
+
+/* ---------- Validación: la IA propone, el código comprueba ---------- */
+function cleanAction(a) {
+  if (!a || typeof a !== 'object') return null;
+  const t = todayStr();
+  if (a.type === 'create_goal') {
+    const title = txt(a.title, 80); if (!title) return null;
+    const tg = a.target && typeof a.target === 'object' ? a.target : {}, target = {};
+    const d = numIn(tg.distance_km, .1, 1000), s = intIn(tg.time_sec, 10, 400000), p = intIn(tg.pace_sec_per_km, 60, 1800);
+    if (d) target.distance_km = d; if (s) target.time_sec = s; if (p) target.pace_sec_per_km = p;
+    return { kind: 'create_goal', title, payload: { title, sport: SPORT_KEYS.includes(a.sport) ? a.sport : 'other', status: a.status === 'future' ? 'future' : 'active',
+      target_date: isDate(a.target_date) && a.target_date >= t ? a.target_date : null, target, notes: txt(a.notes, 500) || null } };
+  }
+  if (a.type === 'plan_sessions') {
+    const list = (Array.isArray(a.sessions) ? a.sessions : []).slice(0, 90).map(s => {
+      if (!s || typeof s !== 'object') return null;
+      let date = isDate(s.date) ? s.date : null;
+      if (!date && intIn(s.week, 0, 40) != null && intIn(s.weekday, 1, 7)) date = addDays(mondayOf(t), intIn(s.week, 0, 40) * 7 + intIn(s.weekday, 1, 7) - 1);
+      if (!date || date < t) return null;
+      const kind = KINDS[s.kind] ? s.kind : 'other';
+      return { date, kind, title: txt(s.title, 80) || KINDS[kind][0], description: txt(s.description, 400) || null, distance_km: numIn(s.distance_km, .1, 500), duration_min: intIn(s.duration_min, 1, 900), target_pace_sec: intIn(s.pace_sec_per_km, 60, 1800) };
+    }).filter(Boolean).sort((x, y) => x.date.localeCompare(y.date));
+    if (!list.length) return null;
+    return { kind: 'plan_sessions', title: txt(a.title, 80) || `Plan de ${list.length} sesiones`, payload: { goal: txt(a.goal, 120), replace_future: a.replace_future !== false, sessions: list } };
+  }
+  if (a.type === 'gym_routines') {
+    const rs = (Array.isArray(a.routines) ? a.routines : []).slice(0, 7).map((r, i) => {
+      if (!r || typeof r !== 'object' || !txt(r.name, 60)) return null;
+      const ex = (Array.isArray(r.exercises) ? r.exercises : []).slice(0, 12).map(e => {
+        if (!e || typeof e !== 'object' || !txt(e.name, 80)) return null;
+        let mn = intIn(e.rep_min, 1, 100), mx = intIn(e.rep_max, 1, 100); if (mn && mx && mn > mx) [mn, mx] = [mx, mn];
+        return { name: txt(e.name, 80), muscle: txt(e.muscle, 40) || 'general', sets: intIn(e.sets, 1, 10, 3), rep_min: mn, rep_max: mx || mn, rest_sec: intIn(e.rest_sec, 15, 600, 90), target_weight_kg: numIn(e.target_weight_kg, 0, 500), notes: txt(e.notes, 200) || null };
+      }).filter(Boolean);
+      if (!ex.length) return null;
+      const wd = [...new Set((Array.isArray(r.weekdays) ? r.weekdays : []).map(n => intIn(n, 1, 7)).filter(Boolean))].sort();
+      return { name: txt(r.name, 60), notes: txt(r.notes, 300) || null, weekdays: wd, exercises: ex };
+    }).filter(Boolean);
+    if (!rs.length) return null;
+    return { kind: 'gym_routines', title: txt(a.title, 80) || `${rs.length} rutinas de gimnasio`, payload: { routines: rs } };
+  }
+  if (a.type === 'review') {
+    const arr = v => (Array.isArray(v) ? v : []).map(x => txt(x, 200)).filter(Boolean).slice(0, 5);
+    const summary = txt(a.summary, 600); if (!summary) return null;
+    return { kind: 'review', title: 'Revisión', payload: { verdict: txt(a.verdict, 60), summary, good: arr(a.good), improve: arr(a.improve) } };
+  }
+  return null;
+}
+
+/* ---------- Enviar mensaje ---------- */
+async function coachSend(text) {
+  const c = S.coach; text = String(text || '').trim();
+  if (!text || c.busy) return;
+  const g = lsGet('mi.gemini') || {};
+  if (!g.key || !g.model) { toast('Primero conecta Gemini en Ajustes.', 'error'); return; }
+  c.msgs.push({ role: 'user', text, ts: Date.now() }); c.draft = ''; c.busy = true; saveChat(); coachRerender();
+  try {
+    const ctx = await coachContext();
+    const hist = c.msgs.filter(m => !m.error).slice(-14).map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] }));
+    while (hist.length && hist[0].role !== 'user') hist.shift();
+    const { reply, actions } = parseReply(await geminiChat(coachSystem(ctx), hist));
+    const msg = { role: 'model', text: reply || 'Hecho.', ts: Date.now(), props: [] };
+    for (const raw of actions) {
+      const a = cleanAction(raw); if (!a) continue;
+      if (a.kind === 'review') {
+        await db.insert('coach_reviews', { week_start: mondayOf(todayStr()), verdict: a.payload.verdict || null, summary: a.payload.summary, good: a.payload.good, improve: a.payload.improve, raw: raw });
+        msg.review = a.payload;
+      } else {
+        const [row] = await db.insert('coach_proposals', { kind: a.kind, title: a.title, payload: a.payload });
+        c.props[row.id] = row; msg.props.push(row.id);
+      }
+    }
+    c.msgs.push(msg);
+  } catch (e) {
+    const m = e && e.message === 'NOKEY' ? 'Primero conecta Gemini en Ajustes.' : (e && e.message && !/fetch|network/i.test(e.message) ? e.message : 'No pude conectar con Gemini. Revisa tu internet e inténtalo otra vez.');
+    c.msgs.push({ role: 'model', text: m, ts: Date.now(), error: true });
+  }
+  c.busy = false; saveChat(); coachRerender();
+}
+
+/* ---------- Aplicar, descartar y deshacer ---------- */
+const setProp = async (id, patch) => { const r = await db.update('coach_proposals', id, patch); if (r) S.coach.props[id] = r; };
+async function resolveExercise(name, muscle, lib, created) {
+  const n = normName(name);
+  let e = lib.find(x => normName(x.name) === n) || lib.find(x => { const m = normName(x.name); return m.length > 4 && n.length > 4 && (m.includes(n) || n.includes(m)); });
+  if (e) return e.id;
+  const [row] = await db.insert('exercises', { name, muscle: muscle || 'general', equipment: 'otro' });
+  lib.push(row); created.push(row.id); return row.id;
+}
+const APPLY = {
+  async create_goal(p) {
+    const [g] = await db.insert('goals', { title: p.title, sport: p.sport, status: p.status, target_date: p.target_date, target: p.target || {}, notes: p.notes, created_by: 'coach' });
+    return { goals: [g.id] };
+  },
+  async plan_sessions(p) {
+    const norm = normName(p.goal), pool = S.goals.filter(g => g.status === 'active' || g.status === 'future');
+    const goal = pool.find(g => g.id === p.goal) || pool.find(g => normName(g.title) === norm) || (norm ? pool.find(g => normName(g.title).includes(norm) || norm.includes(normName(g.title))) : null) || (pool.length === 1 ? pool[0] : null);
+    if (!goal) throw new Error('No encuentro la meta de este plan. Aplica primero la meta (o créala en Plan) y vuelve a pedirle el plan.');
+    const t = todayStr(), deleted = [];
+    if (p.replace_future) for (const s of S.sessions.filter(x => x.goal_id === goal.id && x.status === 'planned' && x.date >= t)) { deleted.push(s); await db.remove('plan_sessions', s.id); }
+    const rows = await db.insert('plan_sessions', p.sessions.map(s => ({ goal_id: goal.id, date: s.date, kind: s.kind, title: s.title, description: s.description, distance_km: s.distance_km, duration_min: s.duration_min, target_pace_sec: s.target_pace_sec, created_by: 'coach' })));
+    return { sessions: rows.map(r => r.id), deleted };
+  },
+  async gym_routines(p) {
+    const lib = S.coach.lib || await db.all('exercises', q => q.eq('archived', false).order('name')), createdEx = [], archived = [], routines = [];
+    for (const r of S.routines) { await db.update('routines', r.id, { archived: true }); archived.push(r.id); }
+    for (let i = 0; i < p.routines.length; i++) {
+      const r = p.routines[i], [row] = await db.insert('routines', { name: r.name, notes: r.notes, weekdays: r.weekdays, position: i, created_by: 'coach' });
+      routines.push(row.id);
+      const items = [];
+      for (let k = 0; k < r.exercises.length; k++) {
+        const e = r.exercises[k];
+        items.push({ routine_id: row.id, exercise_id: await resolveExercise(e.name, e.muscle, lib, createdEx), position: k, sets: e.sets, rep_min: e.rep_min, rep_max: e.rep_max, rest_sec: e.rest_sec, target_weight_kg: e.target_weight_kg, notes: e.notes });
+      }
+      await db.insert('routine_exercises', items);
+    }
+    return { routines, archived, exercises: createdEx };
+  },
+};
+const UNDO = {
+  async create_goal(u) { for (const id of u.goals || []) await db.remove('goals', id); },
+  async plan_sessions(u) {
+    for (const id of u.sessions || []) await db.remove('plan_sessions', id);
+    if ((u.deleted || []).length) await db.insert('plan_sessions', u.deleted.map(({ updated_at, ...r }) => r));
+  },
+  async gym_routines(u) {
+    for (const id of u.routines || []) await db.remove('routines', id);
+    for (const id of u.archived || []) await db.update('routines', id, { archived: false });
+  },
+};
+ACT['coach-apply'] = el => withBusy(el, async () => {
+  const pr = S.coach.props[el.dataset.id]; if (!pr || pr.status !== 'pending') return;
+  try {
+    const undo = await APPLY[pr.kind](pr.payload);
+    await setProp(pr.id, { status: 'applied', previous: undo, applied_at: new Date().toISOString() });
+    toast('Aplicado'); await reload(); coachRerender();
+  } catch (e) { await reload(); toast(errMsg(e), 'error'); coachRerender(); }
+}, 'Aplicando…');
+ACT['coach-dismiss'] = async el => { await setProp(el.dataset.id, { status: 'dismissed' }); coachRerender(); };
+ACT['coach-undo'] = async el => {
+  const pr = S.coach.props[el.dataset.id]; if (!pr || pr.status !== 'applied') return;
+  if (!await confirmDialog({ title: '¿Deshacer este cambio?', text: 'Volverá todo a como estaba antes de aplicarlo.', ok: 'Deshacer' })) return;
+  try { await UNDO[pr.kind](pr.previous || {}); await setProp(pr.id, { status: 'undone' }); toast('Cambio deshecho'); await reload(); coachRerender(); }
+  catch (e) { toast(errMsg(e), 'error'); }
+};
+ACT['coach-send'] = () => coachSend(($('#coachMsg') || {}).value);
+ACT['coach-chip'] = el => coachSend(el.dataset.text);
+ACT['coach-clear'] = async () => {
+  if (!await confirmDialog({ title: '¿Borrar la conversación?', text: 'Solo se borra el chat de este dispositivo. Tus datos y lo que ya aplicaste no cambian.', ok: 'Borrar', danger: true })) return;
+  S.coach.msgs = []; saveChat(); coachRerender();
+};
+document.addEventListener('input', e => {
+  if (e.target && e.target.id === 'coachMsg') { S.coach.draft = e.target.value; e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 130) + 'px'; }
+});
+
+/* ---------- Pantalla ---------- */
+function coachRerender() {
+  if (S.route !== 'coach') return;
+  render(); window.scrollTo(0, document.body.scrollHeight);
+}
+const wdList = w => (w || []).map(n => ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'][n - 1]).join(', ');
+function propBody(pr) {
+  const p = pr.payload || {};
+  if (pr.kind === 'create_goal') {
+    const chips = targetChips({ target: p.target }).concat(p.target_date ? [dateShort(p.target_date)] : []);
+    return `<div class="pb-sub">${esc((SPORTS.find(x => x[0] === p.sport) || [, 'Otro'])[1])}${chips.length ? ', ' + esc(chips.join(', ')) : ''}</div>${p.notes ? `<p class="pb-note">${esc(p.notes)}</p>` : ''}`;
+  }
+  if (pr.kind === 'plan_sessions') {
+    const ss = p.sessions || [];
+    return `<div class="pb-sub">${ss.length} sesiones, del ${esc(dateShort(ss[0].date))} al ${esc(dateShort(ss[ss.length - 1].date))}${p.replace_future ? ', sustituye las pendientes' : ''}</div>
+      <ul class="pb-list">${ss.slice(0, 8).map(s => `<li><b>${esc(dateWeekdayShort(s.date))}</b> ${esc(s.title)}${s.distance_km ? ', ' + fmtNum(s.distance_km, 2) + ' km' : ''}${s.duration_min ? ', ' + s.duration_min + ' min' : ''}</li>`).join('')}${ss.length > 8 ? `<li class="muted">y ${ss.length - 8} más…</li>` : ''}</ul>`;
+  }
+  if (pr.kind === 'gym_routines') {
+    return `<div class="pb-sub">Sustituye tus rutinas actuales (se archivan, no se pierden)</div>` + (p.routines || []).map(r => `<details class="pb-rt"><summary><b>${esc(r.name)}</b><span>${esc(wdList(r.weekdays) || 'Sin día fijo')}, ${r.exercises.length} ${r.exercises.length === 1 ? 'ejercicio' : 'ejercicios'}</span></summary>
+      <ul class="pb-list">${r.exercises.map(e => `<li>${esc(e.name)} <span class="muted">${e.sets}×${e.rep_min ? (e.rep_max && e.rep_max !== e.rep_min ? e.rep_min + '-' + e.rep_max : e.rep_min) : '?'}${e.target_weight_kg ? ', ' + fmtNum(e.target_weight_kg) + ' kg' : ''}</span></li>`).join('')}</ul></details>`).join('');
+  }
+  return '';
+}
+function propCard(id) {
+  const pr = S.coach.props[id]; if (!pr) return '';
+  const st = pr.status, label = { create_goal: 'Nueva meta', plan_sessions: 'Plan de sesiones', gym_routines: 'Rutinas de gimnasio' }[pr.kind] || 'Propuesta';
+  const foot = st === 'pending' ? `<button class="btn small" data-act="coach-apply" data-id="${id}">Aplicar</button><button class="btn small ghost" data-act="coach-dismiss" data-id="${id}">Descartar</button>`
+    : st === 'applied' ? `<span class="pill good">Aplicado</span><button class="btn small ghost" data-act="coach-undo" data-id="${id}">Deshacer</button>`
+    : `<span class="pill">${st === 'undone' ? 'Deshecho' : 'Descartado'}</span>`;
+  return `<article class="prop ${st}"><div class="pb-k">${label}</div><h4>${esc(pr.title)}</h4>${propBody(pr)}<div class="pb-foot">${foot}</div></article>`;
+}
+function reviewCard(r) {
+  const li = a => (a || []).map(x => `<li>${esc(x)}</li>`).join('');
+  return `<article class="prop review"><div class="pb-k">Revisión semanal</div>${r.verdict ? `<h4>${esc(r.verdict)}</h4>` : ''}<p class="pb-note" style="margin-top:0">${esc(r.summary)}</p>
+    ${r.good && r.good.length ? `<div class="pb-sub">Lo que va bien</div><ul class="pb-list">${li(r.good)}</ul>` : ''}${r.improve && r.improve.length ? `<div class="pb-sub">A mejorar</div><ul class="pb-list">${li(r.improve)}</ul>` : ''}</article>`;
+}
+function msgHTML(m) {
+  if (m.role === 'user') return `<div class="bubble user">${esc(m.text)}</div>`;
+  return `<div class="bubble model${m.error ? ' err' : ''}">${esc(m.text)}</div>` + (m.review ? reviewCard(m.review) : '') + (m.props || []).map(propCard).join('');
+}
+const COACH_CHIPS = [
+  ['Revisa mi última semana', 'Revisa mi última semana y dime qué tal voy, qué va bien y qué debería mejorar.'],
+  ['Quiero una rutina de gimnasio', 'Quiero una rutina de gimnasio nueva.'],
+  ['Ayúdame a plantear una meta', 'Quiero plantear una meta nueva y no sé por dónde empezar.'],
+  ['¿Qué me conviene hoy?', '¿Qué me conviene hacer hoy según cómo voy?']
+];
+function viewCoach() {
+  const c = S.coach, g = lsGet('mi.gemini') || {}, ready = g.key && g.model;
+  if (!c.loaded && !c.loading) coachLoad();
+  let h = `<div class="coach-view">` + pageTop('Entrenador', 'Te ayuda a decidir y a organizarte');
+  if (!ready) h += `<div class="card empty" style="margin-bottom:14px">Para hablar con el entrenador falta conectar Gemini.<br><a class="btn small" href="#ajustes">Ir a Ajustes</a></div>`;
+  if (!c.msgs.length) h += `<div class="coach-intro"><div class="spark">${ICON.sparkle}</div><h2>Cuéntame qué quieres conseguir</h2>
+      <p>Veo tus entrenos, tu sueño y tus metas. Puedo revisar tu semana, crear una meta, organizarte las sesiones o prepararte una rutina de gimnasio. Tú decides qué se aplica.</p>
+      <div class="chips-col">${COACH_CHIPS.map(([l, t]) => `<button class="chip" data-act="coach-chip" data-text="${esc(t)}">${esc(l)}</button>`).join('')}</div></div>`;
+  else h += `<div class="chat">${c.msgs.map(msgHTML).join('')}${c.busy ? '<div class="bubble model typing"><i></i><i></i><i></i></div>' : ''}</div>
+      ${c.busy ? '' : `<div class="chat-tools"><button class="btn small ghost" data-act="coach-clear">Borrar conversación</button></div>`}`;
+  h += `</div><div class="composer"><textarea id="coachMsg" rows="1" placeholder="Escribe al entrenador…" aria-label="Mensaje">${esc(c.draft)}</textarea>
+      <button class="send" data-act="coach-send" aria-label="Enviar"${c.busy ? ' disabled' : ''}>${ICON.up}</button></div>`;
+  return h;
+}
 
 /* ---------- Arranque ---------- */
 document.body.dataset.theme = lsGet('mi.theme') || 'niebla';
