@@ -102,8 +102,8 @@ input::placeholder,textarea::placeholder{color:var(--faint)}
   --sheet-bg:#fbfbfd; --scrim:rgba(22,26,36,.38); --focus:#3470e4; --toast-bg:#161a24; --toast-ink:#fff;
   --r-card:22px; --r-pill:999px;
   --bg1:#dfe8f8; --bg2:#f6f8fc; --bg3:#e9e4f7;
-  --page-bg:radial-gradient(900px 520px at 8% -8%,var(--bg1),transparent 62%),radial-gradient(760px 520px at 105% 6%,var(--bg3),transparent 58%),var(--bg2);
 }
+body{--page-bg:radial-gradient(900px 520px at 8% -8%,var(--bg1),transparent 62%),radial-gradient(760px 520px at 105% 6%,var(--bg3),transparent 58%),var(--bg2)}
 body[data-theme=niebla]{--bg1:#dce6f8;--bg2:#f5f8fd;--bg3:#e6e2f6}
 body[data-theme=perla]{--bg1:#e9e9ee;--bg2:#fafafb;--bg3:#efeff3}
 body[data-theme=cielo]{--bg1:#cfe5fb;--bg2:#f2f8ff;--bg3:#dbeefa}
@@ -236,6 +236,38 @@ body[data-theme=lavanda]{--bg1:#ddd3f6;--bg2:#f7f4ff;--bg3:#e8dcf8}
 @media (min-width:700px){.app{padding-top:34px}}
 
 .meter .sub{font-size:12.5px;color:var(--muted);margin-top:7px}
+
+/* Perfil */
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:var(--font-display);font-weight:700;font-size:17px;margin:-2px -2px 0 0;flex:none}
+.avatar.big{width:64px;height:64px;font-size:28px;margin:0}
+.prof-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.prof-head b{display:block;font-family:var(--font-display);font-size:21px;letter-spacing:-.01em}
+.prof-head span{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.menu-list{list-style:none;margin:0 0 6px;padding:0;border-top:1px solid var(--line)}
+.menu-list li{border-bottom:1px solid var(--line)}
+.menu-list .mi{display:flex;align-items:center;gap:12px;width:100%;padding:14px 2px;font-size:16px;font-weight:500;text-align:left;color:var(--ink);text-decoration:none}
+.menu-list .mi svg{width:21px;height:21px;color:var(--muted);flex:none}
+.menu-list .mi.danger{color:var(--danger)}.menu-list .mi.danger svg{color:var(--danger)}
+.prof-sec{font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 8px}
+/* Detalle de objetivo por semanas */
+.back{margin:-4px 0 0 -8px}
+.gd-sum{display:grid;gap:10px}
+.gd-sum .bar{margin-top:2px}
+.gd-sum .row-btns{display:flex;gap:8px;flex-wrap:wrap}
+.wk{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:4px 14px 8px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.wk.now{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.wk>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 0;min-height:48px}
+.wk>summary::-webkit-details-marker{display:none}
+.wk .wk-t{display:flex;flex-direction:column;flex:1;min-width:0}
+.wk .wk-t b{font-family:var(--font-display);font-size:17px;letter-spacing:-.01em}
+.wk .wk-t span{font-size:13px;color:var(--muted)}
+.wk .rows{margin:0 0 4px}
+.wk .rows .row{background:transparent;border:0;border-radius:0;border-top:1px solid var(--line);box-shadow:none;backdrop-filter:none}
+.wk .empty-wk{color:var(--muted);font-size:14px;padding:4px 0 10px}
+.row.goal-day .kbar{background:var(--ink)}
+
+.wk .rows{background:transparent;border:0;box-shadow:none;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.wk .rows .row{padding-left:0;padding-right:0}
 
 /* Entrenador */
 .coach-view{padding-bottom:84px}
@@ -740,20 +772,23 @@ const qdots = q => `<span class="qdots" aria-label="Calidad ${q || 0} de 5">${[1
 
 /* ---------- Estructura general ---------- */
 const pageTop = (title, sub, gear = true) => `<header class="top"><div><h1>${esc(title)}</h1>${sub ? `<p class="sub">${esc(sub)}</p>` : ''}</div>
-  ${gear ? `<a class="icon-btn" href="#ajustes" aria-label="Ajustes">${ICON.gear}</a>` : ''}</header>`;
+  ${gear ? `<button class="avatar" data-act="profile" aria-label="Tu perfil">${esc(initial())}</button>` : ''}</header>`;
+const profName = () => (S.settings.display_name || '').trim() || (S.email || '').split('@')[0] || 'Tú';
+const initial = () => (profName().charAt(0) || '?').toUpperCase();
+const backTop = (title, sub, href) => pageTop(title, sub, false).replace('<header class="top"><div>', `<header class="top"><div><a class="icon-btn back" href="${href}" aria-label="Volver" style="margin:-6px 0 4px -10px">${ICON.chevL}</a>`);
 function buildShell() {
-  const tabs = [['hoy', 'Hoy', 'home'], ['calendario', 'Calendario', 'calendar'], ['plan', 'Plan', 'plan'], ['coach', 'Entrenador', 'sparkle'], ['sueno', 'Sueño', 'moon']];
+  const tabs = [['hoy', 'Inicio', 'home'], ['calendario', 'Calendario', 'calendar'], ['plan', 'Planes', 'plan'], ['coach', 'Entrenador', 'sparkle'], ['sueno', 'Sueño', 'moon']];
   $('#app').innerHTML = `<div class="app"><div id="view"></div></div>
     <nav class="tabbar" aria-label="Secciones">${tabs.map(([r, l, i]) => `<a class="tab" href="#${r}" data-tab="${r}">${ICON[i]}<span>${l}</span></a>`).join('')}</nav>`;
 }
 function render() {
-  const views = { hoy: viewHoy, calendario: viewCal, plan: viewPlan, coach: viewCoach, sueno: viewSleep, ajustes: viewSettings };
+  const views = { hoy: viewHoy, calendario: viewCal, plan: () => (S.planId && S.goals.find(g => g.id === S.planId) ? viewGoalDetail(S.goals.find(g => g.id === S.planId)) : viewPlan()), coach: viewCoach, sueno: viewSleep, ajustes: viewSettings };
   $('#view').innerHTML = (views[S.route] || viewHoy)();
   $$('.tab').forEach(t => { const on = t.dataset.tab === S.route; t.classList.toggle('on', on); if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
 }
 function route() {
-  const r = (location.hash || '#hoy').slice(1);
-  S.route = ROUTES.includes(r) ? r : 'hoy'; render(); window.scrollTo(0, 0);
+  const [r, id] = (location.hash || '#hoy').slice(1).split('/');
+  S.route = ROUTES.includes(r) ? r : 'hoy'; S.planId = S.route === 'plan' && id ? id : null; render(); window.scrollTo(0, 0);
 }
 
 /* ---------- HOY ---------- */
@@ -913,19 +948,14 @@ function goalCard(g) {
   const done = ss.filter(s => s.status === 'done').length, open = !!S.open[g.id], ended = g.status === 'active' && left != null && left < 0;
   const chips = targetChips(g).map(c => `<span class="pill">${esc(c)}</span>`).join('');
   const when = g.target_date ? `<span class="pill">${esc(dateShort(g.target_date))}${left != null && left >= 0 && g.status === 'active' ? `, faltan ${left} ${left === 1 ? 'día' : 'días'}` : ''}</span>` : '<span class="pill">Sin fecha</span>';
-  let body = '';
-  if (open) {
-    const wk = groupByWeek(ss), thisWeek = mondayOf(t);
-    body = wk.length ? wk.map(([mon, list]) => `<div class="week-h">${mon === thisWeek ? 'Esta semana' : 'Semana del ' + esc(dateShort(mon))}</div><ul class="rows session-list">${list.map(s => sessionRow(s, { showDate: true, full: true })).join('')}</ul>`).join('')
-      : '<p class="muted" style="margin-top:12px;font-size:14px">Todavía no hay sesiones planificadas para este objetivo.</p>';
-  }
+  const body = '';
   const acts = [];
   if (ended) acts.push(`<button class="btn small" data-act="goal-result" data-id="${g.id}">Anotar resultado</button>`);
   if (g.status === 'future') acts.push(`<button class="btn small" data-act="goal-activate" data-id="${g.id}">Activar</button>`);
-  if (g.status !== 'future') acts.push(`<button class="btn small ghost" data-act="plan-toggle" data-id="${g.id}">${open ? 'Ocultar sesiones' : `Sesiones (${ss.length})`}</button>`);
+  acts.push(`<a class="btn small ghost" href="#plan/${g.id}">Ver semanas (${ss.length})</a>`);
   if (g.status === 'active') acts.push(`<button class="btn small ghost" data-act="sess-new" data-goal="${g.id}">${ICON.plus} Sesión</button>`);
   acts.push(`<button class="btn small ghost" data-act="goal-edit" data-id="${g.id}">Editar</button>`);
-  return `<article class="card goal-card${g.status === 'future' ? ' ghost-card' : ''}"><div class="goal-top"><h3>${esc(g.title)}</h3>${ss.length && g.status === 'active' ? `<span class="pill good">${done}/${ss.length}</span>` : ''}</div>
+  return `<article class="card goal-card${g.status === 'future' ? ' ghost-card' : ''}"><div class="goal-top"><h3><a href="#plan/${g.id}" style="color:inherit;text-decoration:none">${esc(g.title)}</a></h3>${ss.length && g.status === 'active' ? `<span class="pill good">${done}/${ss.length}</span>` : ''}</div>
     <div class="goal-meta">${when}${chips}</div>${g.notes ? `<p class="muted" style="font-size:14px;margin-top:6px">${esc(g.notes)}</p>` : ''}
     <div class="goal-actions">${acts.join('')}</div>${body}</article>`;
 }
@@ -940,6 +970,42 @@ function viewPlan() {
     (S.showCompleted ? `<ul class="rows">${fin.map(g => { const r = g.result || {}; return `<li class="row done"><span class="kbar" style="--c:var(--race)"></span><button class="row-main" data-act="goal-edit" data-id="${g.id}"><strong>${esc(g.title)}</strong><span class="meta">${esc((g.target_date ? dateShort(g.target_date) : '') + (r.time_sec ? ', resultado ' + fmtDuration(r.time_sec) : '') + (g.status === 'archived' ? ', archivado' : ''))}</span></button></li>`; }).join('')}</ul>` : '');
   return h;
 }
+function viewGoalDetail(g) {
+  const t = todayStr(), ss = sessionsOf(g.id), done = ss.filter(s => s.status === 'done').length, ended = g.status === 'active' && g.target_date && g.target_date < t;
+  const left = g.target_date ? daysBetween(t, g.target_date) : null, pct = ss.length ? Math.round(done / ss.length * 100) : 0;
+  const first = mondayOf(goalStart(g)), lastD = [g.target_date, ss.length ? ss[ss.length - 1].date : null].filter(Boolean).sort().pop() || first, lastMon = mondayOf(lastD), thisMon = mondayOf(t);
+  const weeks = []; for (let m = first, i = 0; m <= lastMon && i < 80; m = addDays(m, 7), i++) weeks.push(m);
+  const chips = targetChips(g).map(c => `<span class="pill">${esc(c)}</span>`).join('');
+  const sub = g.target_date ? (left >= 0 ? `${dateShort(g.target_date)}, faltan ${left} ${left === 1 ? 'día' : 'días'}` : `Terminó el ${dateShort(g.target_date)}`) : 'Sin fecha';
+  const weekHTML = weeks.map((mon, i) => {
+    const list = ss.filter(s => s.date >= mon && s.date <= addDays(mon, 6)), isNow = mon === thisMon, past = mon < thisMon;
+    const d = list.filter(s => s.status === 'done').length, km = list.filter(s => s.status !== 'skipped').reduce((a, s) => a + Number(s.distance_km || 0), 0);
+    const items = list.map(s => ({ date: s.date, html: sessionRow(s, { showDate: true, full: true }) }));
+    if (g.target_date && g.target_date >= mon && g.target_date <= addDays(mon, 6)) items.push({ date: g.target_date, html: `<li class="row goal-day"><span class="kbar"></span><div class="row-main"><strong>${esc(g.title)}</strong><span class="meta">Día del objetivo, ${esc(dateWeekdayShort(g.target_date))}</span></div><div class="row-act">${ICON.flag}</div></li>` });
+    items.sort((a, b) => a.date.localeCompare(b.date));
+    return `<details class="wk${isNow ? ' now' : ''}"${past && !isNow ? '' : ' open'}><summary><span class="wk-t"><b>${isNow ? 'Esta semana' : 'Semana ' + (i + 1)}</b><span>${esc(dateShort(mon))} a ${esc(dateShort(addDays(mon, 6)))}${km ? ', ' + fmtNum(km) + ' km' : ''}</span></span>${list.length ? `<span class="pill${d === list.length ? ' good' : ''}">${d}/${list.length}</span>` : ''}</summary>
+      ${items.length ? `<ul class="rows">${items.map(x => x.html).join('')}</ul>` : '<p class="empty-wk">Sin sesiones esta semana.</p>'}</details>`;
+  }).join('');
+  return backTop(g.title, sub, '#plan') + `<section class="card gd-sum">
+      ${chips ? `<div class="goal-meta">${chips}</div>` : ''}${g.notes ? `<p class="muted" style="font-size:14px">${esc(g.notes)}</p>` : ''}
+      <div><div class="meta-line" style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px"><b>${done} de ${ss.length} sesiones hechas</b><span class="muted">${pct}%</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>
+      <div class="row-btns">${ended ? `<button class="btn small" data-act="goal-result" data-id="${g.id}">Anotar resultado</button>` : ''}${g.status === 'future' ? `<button class="btn small" data-act="goal-activate" data-id="${g.id}">Activar</button>` : ''}
+        <button class="btn small ghost" data-act="sess-new" data-goal="${g.id}">${ICON.plus} Sesión</button><button class="btn small ghost" data-act="goal-edit" data-id="${g.id}">Editar</button></div></section>
+    ${weeks.length ? weekHTML : '<div class="card empty" style="margin-top:12px">Aún no hay sesiones. Añade una o pídele un plan al Entrenador.</div>'}`;
+}
+/* Perfil */
+function sheetProfile() {
+  openSheet({ title: 'Tu perfil', html: `<div class="prof-head"><span class="avatar big">${esc(initial())}</span><div><b>${esc(profName())}</b><span>${esc(S.email)}</span></div></div>
+    <ul class="menu-list">
+      <li><button class="mi" data-act="go-settings">${ICON.gear}Ajustes</button></li>
+      <li><button class="mi" data-act="export">${ICON.download}Descargar copia de seguridad</button></li>
+      <li><button class="mi danger" data-act="sign-out">${ICON.logout}Cerrar sesión</button></li></ul>
+    <div class="prof-sec">Color de fondo</div>
+    <div class="swatches">${THEMES.map(([k, l, c1, c2]) => `<button class="swatch${S.settings.theme === k ? ' on' : ''}" data-act="theme" data-v="${k}"><i style="background:linear-gradient(135deg,${c1},${c2})"></i>${l}</button>`).join('')}</div>` });
+}
+ACT.profile = () => sheetProfile();
+ACT['go-settings'] = () => { closeSheet(true); location.hash = '#ajustes'; };
+ACT['name-save'] = el => withBusy(el, async () => { await saveSettings({ display_name: val($('#view'), 'dispName').trim() || null }); toast('Nombre guardado'); render(); });
 ACT['plan-toggle'] = el => { S.open[el.dataset.id] = !S.open[el.dataset.id]; render(); };
 ACT['completed-toggle'] = () => { S.showCompleted = !S.showCompleted; render(); };
 
@@ -975,7 +1041,10 @@ function viewSleep() {
 /* ---------- AJUSTES ---------- */
 function viewSettings() {
   const g = lsGet('mi.gemini') || {}, st = S.settings;
-  return pageTop('Ajustes', S.email, false).replace('<header class="top">', '<header class="top"><a class="icon-btn" href="#hoy" aria-label="Volver" style="margin:-4px 0 0 -8px">' + ICON.chevL + '</a>') + `
+  return backTop('Ajustes', S.email, '#hoy') + `
+    <section class="card setting-block"><h3>Tu nombre</h3><p>Es el que aparece en tu perfil.</p>
+      <div class="field"><label for="sName">Nombre</label><input id="sName" name="dispName" type="text" autocomplete="given-name" value="${esc(st.display_name || '')}"></div>
+      <button class="btn block" data-act="name-save">Guardar nombre</button></section>
     <section class="card setting-block"><h3>Fondo</h3><p>Elige el color de la aplicación.</p>
       <div class="swatches">${THEMES.map(([k, l, c1, c2]) => `<button class="swatch${st.theme === k ? ' on' : ''}" data-act="theme" data-v="${k}"><i style="background:linear-gradient(135deg,${c1},${c2})"></i>${l}</button>`).join('')}</div></section>
     <section class="card setting-block"><h3>Tus metas semanales</h3><p>Se usan en los medidores de la pantalla Hoy.</p>
@@ -993,7 +1062,7 @@ function viewSettings() {
       <button class="btn danger block" style="margin-top:10px" data-act="sign-out">${ICON.logout} Cerrar sesión</button></section>
     <p class="hint" style="text-align:center;margin-top:18px">Mi entrenamiento, versión 3</p>`;
 }
-ACT.theme = el => withBusy(el, async () => { applyTheme(el.dataset.v); render(); await saveSettings({ theme: el.dataset.v }); }, '…');
+ACT.theme = el => withBusy(el, async () => { applyTheme(el.dataset.v); S.settings.theme = el.dataset.v; render(); if ($('.sheet-wrap')) sheetProfile(); await saveSettings({ theme: el.dataset.v }); }, '…');
 ACT['settings-save'] = el => withBusy(el, async () => {
   const root = $('#view'), gym = parseInt(val(root, 'gymTarget'), 10), km = numOrNull(val(root, 'kmTarget'));
   await saveSettings({ weekly_gym_target: clamp(gym || 3, 1, 14), weekly_km_target: km && km > 0 ? km : null });
