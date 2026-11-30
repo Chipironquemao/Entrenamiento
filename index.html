@@ -11,6 +11,7 @@
 <meta name="format-detection" content="telephone=no">
 <title>Mi entrenamiento</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2716%27%20fill%3D%27%23161a24%27/%3E%3Cpath%20d%3D%27M18%2034l9%209%2019-22%27%20stroke%3D%27white%27%20stroke-width%3D%276%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..700&display=swap" rel="stylesheet">
@@ -98,7 +99,7 @@ input::placeholder,textarea::placeholder{color:var(--faint)}
   --card:rgba(255,255,255,.74); --line:rgba(22,26,36,.09); --line-strong:rgba(22,26,36,.17);
   --input-bg:rgba(255,255,255,.92); --btn-bg:#161a24; --btn-ink:#fff; --ghost-bg:rgba(255,255,255,.55);
   --good:#1b9a5d; --good-bg:rgba(27,154,93,.13); --danger:#c7352b; --danger-line:rgba(199,53,43,.35);
-  --run:#3470e4; --long:#7b5ad8; --quality:#e0452c; --race:#161a24; --recovery:#26998f; --cross:#b27a12; --gym:#566075;
+  --run:#3470e4; --long:#7b5ad8; --quality:#e0452c; --race:#161a24; --recovery:#26998f; --cross:#b27a12; --gym:#e8a000;
   --sheet-bg:#fbfbfd; --scrim:rgba(22,26,36,.38); --focus:#3470e4; --toast-bg:#161a24; --toast-ink:#fff;
   --r-card:22px; --r-pill:999px;
   --bg1:#dfe8f8; --bg2:#f6f8fc; --bg3:#e9e4f7;
@@ -174,7 +175,7 @@ body[data-theme=lavanda]{--bg1:#ddd3f6;--bg2:#f7f4ff;--bg3:#e8dcf8}
 .banner b{font-weight:600}
 
 /* Barra inferior */
-.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),536px);display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px;border-radius:30px;background:rgba(255,255,255,.82);border:1px solid var(--line);box-shadow:0 10px 34px rgba(22,26,36,.13);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:40}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),536px);display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px;border-radius:30px;background:rgba(255,255,255,.35);border:1px solid rgba(255,255,255,.75);box-shadow:0 10px 34px rgba(22,26,36,.14),inset 0 1px 0 rgba(255,255,255,.9);backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%);z-index:40}
 .tab{text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:24px;font-size:11px;font-weight:600;color:var(--muted);transition:background .15s,color .15s}
 .tab svg{width:22px;height:22px}
 .tab.on{background:var(--ink);color:#fff}
@@ -269,6 +270,28 @@ body[data-theme=lavanda]{--bg1:#ddd3f6;--bg2:#f7f4ff;--bg3:#e8dcf8}
 .wk .rows{background:transparent;border:0;box-shadow:none;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}
 .wk .rows .row{padding-left:0;padding-right:0}
 
+/* Panel lateral del perfil */
+.sheet-wrap.side{justify-content:flex-end;align-items:stretch}
+.sheet-wrap.side .sheet{width:min(86vw,360px);max-width:none;height:100%;max-height:none;border-radius:28px 0 0 28px;transform:translateX(100%);padding-top:env(safe-area-inset-top)}
+.sheet-wrap.side.open .sheet{transform:none}
+.sheet-wrap.side .sheet-grip{display:none}
+.sheet-wrap.side .sheet-head{padding-top:14px}
+/* Calendario: contorno por actividad */
+.cal-cell.has{border:2px solid var(--o1);padding:5px 3px 4px}
+.cal-cell.two{box-shadow:inset 0 0 0 2px var(--o2)}
+.cal-cell.today{outline-offset:2px}
+.lg{width:12px;height:12px;border-radius:4px;border:2px solid var(--c);display:inline-block}
+.m.gym{background:var(--gym)}.m.gym.plan{background:transparent;border:2px solid var(--gym)}
+.rest-day{padding:18px}.rest-day b{font-family:var(--font-display);font-size:19px}
+.rest-day p{color:var(--muted);margin:6px 0 14px;font-size:15px}
+/* Sueño: tooltip */
+.chart-wrap{position:relative}
+.chart .hit{fill:transparent;cursor:pointer}
+.chart .hit:hover{fill:rgba(75,42,163,.07)}
+.chart-tip{position:absolute;top:-6px;transform:translate(-50%,-100%);background:var(--ink);color:#fff;font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:10px;white-space:nowrap;pointer-events:none;z-index:5}
+.meter .sub{font-size:13px;color:var(--muted);margin-top:4px}
+.sleep-head .card{margin-top:0}
+
 /* Entrenador */
 .coach-view{padding-bottom:84px}
 .coach-intro{text-align:center;padding:18px 6px 6px}
@@ -303,11 +326,13 @@ body[data-theme=lavanda]{--bg1:#ddd3f6;--bg2:#f7f4ff;--bg3:#e8dcf8}
 .pb-rt summary::-webkit-details-marker{display:none}
 .pb-rt summary span{font-size:13px;color:var(--muted)}
 .pb-foot{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
-.composer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),536px);display:flex;gap:8px;align-items:flex-end;padding:7px 7px 7px 16px;border-radius:26px;background:rgba(255,255,255,.94);border:1px solid var(--line-strong);box-shadow:0 8px 28px rgba(22,26,36,.12);z-index:39}
+.composer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),536px);display:flex;gap:8px;align-items:flex-end;padding:7px 7px 7px 16px;border-radius:26px;background:rgba(255,255,255,.35);border:1px solid rgba(255,255,255,.75);box-shadow:0 8px 28px rgba(22,26,36,.14),inset 0 1px 0 rgba(255,255,255,.9);backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%);z-index:39}
 .composer textarea{flex:1;border:0;background:transparent;resize:none;font:inherit;font-size:16px;line-height:1.4;padding:9px 0;max-height:130px;outline:none;color:var(--ink);min-height:24px}
 .composer .send{width:42px;height:42px;flex:none;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}
 .composer .send:disabled{opacity:.4}
 .composer .send svg{width:20px;height:20px}
+.chat-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chat-chips .chip{background:var(--card)}
 
 </style>
 </head>
@@ -398,7 +423,7 @@ const ICON = {
   calendar: _i('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>'),
   plan: _i('<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/>'),
   moon: _i('<path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/>'),
-  gear: _i('<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/>'),
+  gear: _i('<path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l1.9-1.5-1.9-3.3-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14.2 2.6h-3.8l-.3 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-1.9 3.3 1.9 1.5a7.7 7.7 0 0 0 0 3l-1.9 1.5 1.9 3.3 2.3-.9c.8.6 1.7 1.1 2.6 1.5l.3 2.5h3.8l.3-2.5c.9-.4 1.8-.9 2.6-1.5l2.3.9 1.9-3.3z"/>'),
   plus: _i('<path d="M12 5v14M5 12h14"/>'),
   check: _i('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
   chevL: _i('<path d="m14.5 6-6 6 6 6"/>'),
@@ -463,10 +488,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet()
 
 /* ---------- Ventanas deslizantes (sheet) ---------- */
 let sheetEl = null;
-function openSheet({ title = '', html = '', onOpen = null, onClose = null }) {
+function openSheet({ title = '', html = '', onOpen = null, onClose = null, side = false }) {
   closeSheet(true);
   const wrap = document.createElement('div');
-  wrap.className = 'sheet-wrap';
+  wrap.className = 'sheet-wrap' + (side ? ' side' : '');
   wrap.innerHTML = `<div class="sheet-backdrop" data-act="sheet-close"></div>
     <section class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
       <div class="sheet-grip"></div>
@@ -819,8 +844,7 @@ function endedBanner() {
     <button class="btn small" data-act="goal-result" data-id="${g.id}">Anotar resultado</button></div>`).join('');
 }
 function heroHTML(g) {
-  if (!g) return `<section class="hero hero-empty"><h2>Sin objetivo activo</h2>
-    <p>Puede ser una carrera, una marca, ganar fuerza o simplemente ponerte en forma. Si tiene fecha, verás aquí la cuenta atrás.</p><button class="btn small light" data-act="goal-new">Añadir objetivo</button></section>`;
+  if (!g) return '';
   const t = todayStr(), chips = targetChips(g).map(c => `<span class="tag">${esc(c)}</span>`).join('');
   let big = '', weeks = '', foot = '';
   if (g.target_date) {
@@ -853,7 +877,14 @@ function todayHTML() {
   if (!done.length) S.routines.filter(r => (r.weekdays || []).includes(isoWeekday(t))).forEach(r => rows.push(`<li class="row"><span class="kbar" style="--c:var(--gym)"></span>
     <div class="row-main"><strong>${esc(r.name)}</strong><span class="meta">Gimnasio, toca hoy</span></div>
     <div class="row-act"><a class="btn small" href="gym.html#start=${r.id}">Empezar</a></div></li>`));
-  if (!rows.length) return `<div class="card empty">Hoy no hay nada programado.<br><button class="btn small ghost" data-act="act-new" data-date="${t}">Registrar una actividad</button></div>`;
+  if (!rows.length) {
+    const msgs = ['¿En serio vas a descansar hoy? Si te sobra un rato, sal a caminar o a correr unos 5 km. Moverte un poco también suma.',
+      'Hoy no tienes nada previsto, pero eso no significa parar. Unos estiramientos, un paseo rápido o una carrerita suave te sentarán genial.',
+      'Día libre sobre el papel. Si te apetece, aprovecha para salir a la calle: con 30 minutos de movimiento ya has ganado el día.',
+      'El descanso también cuenta, pero no lo conviertas en costumbre. ¿Y si hoy sales a rodar 5 km tranquilo?'];
+    const i = Math.floor(new Date(t + 'T12:00:00').getTime() / 864e5) % msgs.length;
+    return `<div class="card rest-day"><b>Día de descanso</b><p>${esc(msgs[i])}</p><button class="btn small" data-act="act-new" data-date="${t}">Registrar una actividad</button></div>`;
+  }
   return `<ul class="rows">${rows.join('')}</ul>`;
 }
 function pendingHTML() {
@@ -891,12 +922,23 @@ function buildIndex() {
   S.goals.filter(g => g.target_date && g.status !== 'archived').forEach(g => get(g.target_date).g.push(g));
   return ix;
 }
-function marksFor(d) {
+const gymScheduled = ds => S.routines.some(r => (r.weekdays || []).includes(isoWeekday(ds)) && (!r.created_at || ds >= localDateOf(r.created_at)));
+function dayColors(ds, d) {
+  const c = [], add = v => { if (v && !c.includes(v)) c.push(v); };
+  const t = todayStr();
+  if (d.w.length || gymScheduled(ds)) add('var(--gym)');
+  d.s.filter(s => s.status !== 'skipped').forEach(s => add((KINDS[s.kind] || KINDS.other)[1]));
+  if (d.a.some(a => !a.plan_session_id)) add('var(--run)');
+  if (d.g.length) add('var(--race)');
+  return c;
+}
+function marksFor(d, ds) {
   const m = [];
   d.g.forEach(() => m.push(`<span class="m flag" title="Objetivo">${ICON.flag}</span>`));
   d.s.forEach(s => { const c = (KINDS[s.kind] || KINDS.other)[1]; if (s.status === 'done') m.push(`<span class="m" style="--c:${c}"></span>`); else if (s.status === 'planned') m.push(`<span class="m plan" style="--c:${c}"></span>`); });
   d.a.filter(a => !a.plan_session_id).forEach(() => m.push('<span class="m" style="--c:var(--run)"></span>'));
   d.w.forEach(() => m.push('<span class="m gym"></span>'));
+  if (!d.w.length && ds >= todayStr() && gymScheduled(ds)) m.push('<span class="m gym plan"></span>');
   return m.slice(0, 4).join('') + (m.length > 4 ? `<span class="m more">+${m.length - 4}</span>` : '');
 }
 function viewCal() {
@@ -905,7 +947,8 @@ function viewCal() {
   for (let i = 0; i < pad; i++) cells += '<div class="cal-cell pad"></div>';
   for (let d = 1; d <= n; d++) {
     const ds = `${ym}-${pad2(d)}`, x = ix[ds] || { s: [], a: [], w: [], z: null, g: [] };
-    cells += `<button class="cal-cell${ds === t ? ' today' : ''}" data-act="cal-day" data-date="${ds}" aria-label="${esc(dateLong(ds))}"><span>${d}</span><span class="marks">${marksFor(x)}</span></button>`;
+    const cc = dayColors(ds, x), st = cc.length ? ` style="--o1:${cc[0]};${cc[1] ? `--o2:${cc[1]}` : ''}"` : '';
+    cells += `<button class="cal-cell${ds === t ? ' today' : ''}${cc.length ? ' has' : ''}${cc.length > 1 ? ' two' : ''}" data-act="cal-day" data-date="${ds}"${st} aria-label="${esc(dateLong(ds))}"><span>${d}</span><span class="marks">${marksFor(x, ds)}</span></button>`;
   }
   return pageTop('Calendario', 'Tus entrenos, pasados y futuros') + `
     <div class="cal-head"><h2>${esc(monthTitle(ym))}</h2><div class="cal-nav">
@@ -913,7 +956,8 @@ function viewCal() {
       <button class="btn small ghost" data-act="cal-today">Hoy</button>
       <button class="icon-btn" data-act="cal-next" aria-label="Mes siguiente">${ICON.chevR}</button></div></div>
     <div class="cal-grid">${WEEKDAYS_SHORT.map(w => `<div class="cal-wd">${w}</div>`).join('')}${cells}</div>
-    <div class="legend"><span><i class="m plan" style="--c:var(--run)"></i>Planificada</span><span><i class="m" style="--c:var(--run)"></i>Hecha</span><span><i class="m gym"></i>Gimnasio</span><span><i class="m flag">${ICON.flag}</i>Objetivo</span></div>`;
+    <div class="legend"><span><i class="lg" style="--c:var(--gym)"></i>Gimnasio</span><span><i class="lg" style="--c:var(--run)"></i>Correr</span><span><i class="lg" style="--c:var(--long)"></i>Sesión larga</span><span><i class="lg" style="--c:var(--race)"></i>Objetivo</span></div>
+    <div class="legend"><span><i class="m plan" style="--c:var(--ink)"></i>Prevista</span><span><i class="m" style="--c:var(--ink)"></i>Hecha</span></div>`;
 }
 const shiftMonth = k => { const [y, m] = S.calMonth.split('-').map(Number), d = new Date(y, m - 1 + k, 1); S.calMonth = d.getFullYear() + '-' + pad2(d.getMonth() + 1); render(); };
 ACT['cal-prev'] = () => shiftMonth(-1);
@@ -962,9 +1006,9 @@ function goalCard(g) {
 function viewPlan() {
   const act = S.goals.filter(g => g.status === 'active').sort((a, b) => (a.target_date || '9999').localeCompare(b.target_date || '9999'));
   const fut = S.goals.filter(g => g.status === 'future'), fin = S.goals.filter(g => g.status === 'completed' || g.status === 'archived');
-  let h = pageTop('Plan', 'Tus metas y lo que planificas para cada una');
+  let h = pageTop('Planes', 'Tus metas y lo que planificas para cada una');
   h += `<h2 class="section-title" style="margin-top:4px">Objetivos activos<button class="btn small" data-act="goal-new">${ICON.plus} Objetivo</button></h2>`;
-  h += act.length ? act.map(goalCard).join('') : `<div class="card empty">Todavía no tienes ningún objetivo activo.<br><button class="btn small" data-act="goal-new">Añadir el primero</button></div>`;
+  h += act.length ? act.map(goalCard).join('') : `<div class="card empty">Todavía no tienes ningún plan.<br>Cuéntale al Entrenador lo que quieres conseguir y te propone uno, o créalo tú.<br><a class="btn small" href="#coach">Hablar con el Entrenador</a> <button class="btn small ghost" data-act="goal-new">Crear yo uno</button></div>`;
   if (fut.length) h += `<h2 class="section-title">A futuro</h2>` + fut.map(goalCard).join('');
   if (fin.length) h += `<h2 class="section-title">Historial<button class="btn small ghost" data-act="completed-toggle">${S.showCompleted ? 'Ocultar' : 'Ver (' + fin.length + ')'}</button></h2>` +
     (S.showCompleted ? `<ul class="rows">${fin.map(g => { const r = g.result || {}; return `<li class="row done"><span class="kbar" style="--c:var(--race)"></span><button class="row-main" data-act="goal-edit" data-id="${g.id}"><strong>${esc(g.title)}</strong><span class="meta">${esc((g.target_date ? dateShort(g.target_date) : '') + (r.time_sec ? ', resultado ' + fmtDuration(r.time_sec) : '') + (g.status === 'archived' ? ', archivado' : ''))}</span></button></li>`; }).join('')}</ul>` : '');
@@ -995,13 +1039,11 @@ function viewGoalDetail(g) {
 }
 /* Perfil */
 function sheetProfile() {
-  openSheet({ title: 'Tu perfil', html: `<div class="prof-head"><span class="avatar big">${esc(initial())}</span><div><b>${esc(profName())}</b><span>${esc(S.email)}</span></div></div>
+  openSheet({ title: 'Tu perfil', side: true, html: `<div class="prof-head"><span class="avatar big">${esc(initial())}</span><div><b>${esc(profName())}</b><span>${esc(S.email)}</span></div></div>
     <ul class="menu-list">
       <li><button class="mi" data-act="go-settings">${ICON.gear}Ajustes</button></li>
       <li><button class="mi" data-act="export">${ICON.download}Descargar copia de seguridad</button></li>
-      <li><button class="mi danger" data-act="sign-out">${ICON.logout}Cerrar sesión</button></li></ul>
-    <div class="prof-sec">Color de fondo</div>
-    <div class="swatches">${THEMES.map(([k, l, c1, c2]) => `<button class="swatch${S.settings.theme === k ? ' on' : ''}" data-act="theme" data-v="${k}"><i style="background:linear-gradient(135deg,${c1},${c2})"></i>${l}</button>`).join('')}</div>` });
+      <li><button class="mi danger" data-act="sign-out">${ICON.logout}Cerrar sesión</button></li></ul>` });
 }
 ACT.profile = () => sheetProfile();
 ACT['go-settings'] = () => { closeSheet(true); location.hash = '#ajustes'; };
@@ -1010,19 +1052,40 @@ ACT['plan-toggle'] = el => { S.open[el.dataset.id] = !S.open[el.dataset.id]; ren
 ACT['completed-toggle'] = () => { S.showCompleted = !S.showCompleted; render(); };
 
 /* ---------- SUEÑO ---------- */
+const SLEEP_C = { good: '#4b2aa3', mid: '#8b6fe0', low: '#c9bbf3' };
+function sleepTier(n) {
+  const h = n.asleep_min / 60; let t = h >= 7 ? 2 : h >= 6 ? 1 : 0;
+  if (n.quality && n.quality <= 2 && t > 0) t--;
+  return t;
+}
 function sleepChart(days, map) {
   const W = 340, H = 156, L = 26, B = 20, T = 8, bw = (W - L - 4) / days.length, y = h => T + (H - T - B) * (1 - Math.min(h, 10) / 10);
   let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Horas dormidas en los últimos 14 días">`;
-  s += `<rect x="${L}" y="${y(9)}" width="${W - L - 4}" height="${y(7) - y(9)}" rx="4" style="fill:rgba(27,154,93,.13)"/>`;
+  s += `<rect x="${L}" y="${y(9)}" width="${W - L - 4}" height="${y(7) - y(9)}" rx="4" style="fill:rgba(27,154,93,.15)"/>`;
+  s += `<line x1="${L}" x2="${W - 4}" y1="${y(8)}" y2="${y(8)}" style="stroke:rgba(27,154,93,.65);stroke-width:1;stroke-dasharray:4 3"/>`;
   [0, 4, 8].forEach(h => { s += `<text x="0" y="${y(h) + 3}">${h} h</text>`; });
   days.forEach((d, i) => {
     const n = map[d], x = L + i * bw + bw * .18, w = bw * .64;
-    if (n) { const hh = n.asleep_min / 60, c = hh >= 7 ? 'var(--run)' : hh >= 6 ? 'var(--cross)' : 'var(--quality)'; s += `<rect x="${x.toFixed(1)}" y="${y(hh).toFixed(1)}" width="${w.toFixed(1)}" height="${(y(0) - y(hh)).toFixed(1)}" rx="4" style="fill:${c}"/>`; }
+    if (n) { const hh = n.asleep_min / 60, c = [SLEEP_C.low, SLEEP_C.mid, SLEEP_C.good][sleepTier(n)]; s += `<rect class="sbar" x="${x.toFixed(1)}" y="${y(hh).toFixed(1)}" width="${w.toFixed(1)}" height="${(y(0) - y(hh)).toFixed(1)}" rx="4" style="fill:${c}"/>`; }
     else s += `<rect x="${x.toFixed(1)}" y="${(y(0) - 3).toFixed(1)}" width="${w.toFixed(1)}" height="3" rx="1.5" style="fill:rgba(22,26,36,.13)"/>`;
+    const tip = `${dateWeekdayShort(d)}: ${n ? sleepText(n) + (n.quality ? ', calidad ' + n.quality + '/5' : '') : 'sin datos'}`;
+    s += `<rect class="hit" x="${(L + i * bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H - B}" data-tip="${esc(tip)}"/>`;
     s += `<text x="${(x + w / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle">${Number(d.slice(8))}</text>`;
   });
-  return s + '</svg>';
+  return `<div class="chart-wrap">${s}</svg><div class="chart-tip" role="status" hidden></div></div>`;
 }
+(function chartTips() {
+  const tip = el => el.closest('.chart-wrap').querySelector('.chart-tip');
+  const show = (r, ev) => {
+    const t = tip(r), wrap = r.closest('.chart-wrap'), wr = wrap.getBoundingClientRect(), rr = r.getBoundingClientRect();
+    t.textContent = r.dataset.tip; t.hidden = false;
+    const x = Math.min(Math.max(rr.left - wr.left + rr.width / 2, t.offsetWidth / 2), wr.width - t.offsetWidth / 2);
+    t.style.left = x + 'px';
+  };
+  document.addEventListener('mouseover', e => { const r = e.target.closest && e.target.closest('.chart .hit'); if (r) show(r, e); });
+  document.addEventListener('mouseout', e => { const r = e.target.closest && e.target.closest('.chart .hit'); if (r) tip(r).hidden = true; });
+  document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('.chart .hit'); $$('.chart-tip').forEach(t => { if (!r || t !== tip(r)) t.hidden = true; }); if (r) show(r, e); });
+})();
 function viewSleep() {
   const t = todayStr(), days = Array.from({ length: 14 }, (_, i) => addDays(t, -13 + i)), map = Object.fromEntries(S.sleep.map(n => [n.date, n]));
   const last7 = days.slice(-7).map(d => map[d]).filter(Boolean), avg = last7.length ? last7.reduce((s, n) => s + n.asleep_min, 0) / last7.length : null;
@@ -1030,9 +1093,9 @@ function viewSleep() {
   const list = S.sleep.slice(0, 30);
   return pageTop('Sueño', 'Cómo descansas') + `
     <div class="sleep-head"><div class="card meter"><div class="k">Media, 7 noches</div><div class="v">${avg != null ? `${Math.floor(avg / 60)} h ${pad2(Math.round(avg % 60))}` : '–'}</div></div>
-      <div class="card meter"><div class="k">Calidad media</div><div class="v">${qavg != null ? fmtNum(qavg) : '–'} <small>de 5</small></div></div></div>
+      <div class="card meter"><div class="k">Calidad media</div><div class="v">${qavg != null ? fmtNum(qavg) : '–'} <small>de 5</small></div>${qavg == null ? '<div class="sub">Se calcula con las noches que valores tú. Abre una noche y puntúala.</div>' : ''}</div></div>
     <div class="card" style="margin-top:12px"><div class="k muted" style="font-size:13px;font-weight:600">Últimas dos semanas</div>${sleepChart(days, map)}
-      <div class="legend"><span><i class="m" style="--c:var(--run)"></i>7 h o más</span><span><i class="m" style="--c:var(--cross)"></i>6 a 7 h</span><span><i class="m" style="--c:var(--quality)"></i>menos de 6 h</span></div></div>
+      <div class="legend"><span><i class="m" style="--c:${SLEEP_C.good}"></i>7 h o más</span><span><i class="m" style="--c:${SLEEP_C.mid}"></i>6 a 7 h</span><span><i class="m" style="--c:${SLEEP_C.low}"></i>menos de 6 h</span><span><i class="m" style="--c:#1b9a5d"></i>Zona de 8 h</span></div></div>
     <h2 class="section-title">Noches<button class="btn small" data-act="sleep-new" data-date="${t}">${ICON.plus} Registrar</button></h2>
     ${list.length ? `<ul class="rows">${list.map(n => `<li class="row"><button class="row-main" data-act="sleep-edit" data-date="${n.date}"><strong>${esc(sleepText(n))}</strong><span class="meta">${esc(dateWeekdayShort(n.date))}</span></button><div class="row-act">${n.quality ? qdots(n.quality) : ''}${n.source === 'apple_health' ? '<span class="pill">Apple Watch</span>' : ''}</div></li>`).join('')}</ul>`
       : '<div class="card empty">Aún no hay noches registradas.</div>'}`;
@@ -1062,7 +1125,7 @@ function viewSettings() {
       <button class="btn danger block" style="margin-top:10px" data-act="sign-out">${ICON.logout} Cerrar sesión</button></section>
     <p class="hint" style="text-align:center;margin-top:18px">Mi entrenamiento, versión 3</p>`;
 }
-ACT.theme = el => withBusy(el, async () => { applyTheme(el.dataset.v); S.settings.theme = el.dataset.v; render(); if ($('.sheet-wrap')) sheetProfile(); await saveSettings({ theme: el.dataset.v }); }, '…');
+ACT.theme = el => withBusy(el, async () => { applyTheme(el.dataset.v); S.settings.theme = el.dataset.v; render(); await saveSettings({ theme: el.dataset.v }); }, '…');
 ACT['settings-save'] = el => withBusy(el, async () => {
   const root = $('#view'), gym = parseInt(val(root, 'gymTarget'), 10), km = numOrNull(val(root, 'kmTarget'));
   await saveSettings({ weekly_gym_target: clamp(gym || 3, 1, 14), weekly_km_target: km && km > 0 ? km : null });
@@ -1388,13 +1451,16 @@ async function geminiChat(system, contents) {
   const g = lsGet('mi.gemini') || {};
   if (!g.key || !g.model) throw new Error('NOKEY');
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(g.model)}:generateContent?key=${encodeURIComponent(g.key)}`;
-  const body = JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { temperature: .6, responseMimeType: 'application/json' } });
-  let res, j;
-  for (let i = 0; i < 2; i++) {
-    res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+  const fast = /flash/i.test(g.model) && !/pro/i.test(g.model);
+  const mk = noThink => JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { temperature: .6, responseMimeType: 'application/json', ...(fast && !noThink ? { thinkingConfig: { thinkingBudget: 0 } } : {}) } });
+  let res, j, noThink = false;
+  for (let i = 0; i < 3; i++) {
+    res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: mk(noThink) });
     j = await res.json().catch(() => ({}));
-    if (res.ok || ![429, 500, 503].includes(res.status)) break;
-    await new Promise(r => setTimeout(r, 2500));
+    if (res.ok) break;
+    if (res.status === 400 && fast && !noThink && /think/i.test((j.error && j.error.message) || '')) { noThink = true; continue; }
+    if (![429, 500, 503].includes(res.status)) break;
+    await new Promise(r => setTimeout(r, 1500));
   }
   if (!res.ok) {
     const m = (j.error && j.error.message) || '';
@@ -1611,7 +1677,9 @@ const COACH_CHIPS = [
   ['Revisa mi última semana', 'Revisa mi última semana y dime qué tal voy, qué va bien y qué debería mejorar.'],
   ['Quiero una rutina de gimnasio', 'Quiero una rutina de gimnasio nueva.'],
   ['Ayúdame a plantear una meta', 'Quiero plantear una meta nueva y no sé por dónde empezar.'],
-  ['¿Qué me conviene hoy?', '¿Qué me conviene hacer hoy según cómo voy?']
+  ['¿Qué me conviene hoy?', '¿Qué me conviene hacer hoy según cómo voy?'],
+  ['Cambia mi rutina', 'Quiero cambiar mi rutina de gimnasio actual por una nueva. Propónmela.'],
+  ['Dame ideas', 'Dame ideas para mejorar mi entrenamiento y mi descanso.']
 ];
 function viewCoach() {
   const c = S.coach, g = lsGet('mi.gemini') || {}, ready = g.key && g.model;
@@ -1622,7 +1690,8 @@ function viewCoach() {
       <p>Veo tus entrenos, tu sueño y tus metas. Puedo revisar tu semana, crear una meta, organizarte las sesiones o prepararte una rutina de gimnasio. Tú decides qué se aplica.</p>
       <div class="chips-col">${COACH_CHIPS.map(([l, t]) => `<button class="chip" data-act="coach-chip" data-text="${esc(t)}">${esc(l)}</button>`).join('')}</div></div>`;
   else h += `<div class="chat">${c.msgs.map(msgHTML).join('')}${c.busy ? '<div class="bubble model typing"><i></i><i></i><i></i></div>' : ''}</div>
-      ${c.busy ? '' : `<div class="chat-tools"><button class="btn small ghost" data-act="coach-clear">Borrar conversación</button></div>`}`;
+      ${c.busy ? '' : `<div class="chat-chips" aria-label="Ideas para seguir">${COACH_CHIPS.map(([l, t]) => `<button class="chip" data-act="coach-chip" data-text="${esc(t)}">${esc(l)}</button>`).join('')}</div>
+      <div class="chat-tools"><button class="btn small ghost" data-act="coach-clear">Borrar conversación</button></div>`}`;
   h += `</div><div class="composer"><textarea id="coachMsg" rows="1" placeholder="Escribe al entrenador…" aria-label="Mensaje">${esc(c.draft)}</textarea>
       <button class="send" data-act="coach-send" aria-label="Enviar"${c.busy ? ' disabled' : ''}>${ICON.up}</button></div>`;
   return h;
