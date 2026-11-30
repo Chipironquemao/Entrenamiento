@@ -99,7 +99,7 @@ input::placeholder,textarea::placeholder{color:var(--faint)}
   --card:rgba(255,255,255,.74); --line:rgba(22,26,36,.09); --line-strong:rgba(22,26,36,.17);
   --input-bg:rgba(255,255,255,.92); --btn-bg:#161a24; --btn-ink:#fff; --ghost-bg:rgba(255,255,255,.55);
   --good:#1b9a5d; --good-bg:rgba(27,154,93,.13); --danger:#c7352b; --danger-line:rgba(199,53,43,.35);
-  --run:#3470e4; --long:#7b5ad8; --quality:#e0452c; --race:#161a24; --recovery:#26998f; --cross:#b27a12; --gym:#e8a000;
+  --run:#3470e4; --long:#7b5ad8; --quality:#e0452c; --race:#161a24; --recovery:#26998f; --cross:#b27a12; --gym:#ffdc3d;
   --sheet-bg:#fbfbfd; --scrim:rgba(22,26,36,.38); --focus:#3470e4; --toast-bg:#161a24; --toast-ink:#fff;
   --r-card:22px; --r-pill:999px;
   --bg1:#dfe8f8; --bg2:#f6f8fc; --bg3:#e9e4f7;
@@ -1450,17 +1450,22 @@ ${JSON.stringify(ctx)}`;
 async function geminiChat(system, contents) {
   const g = lsGet('mi.gemini') || {};
   if (!g.key || !g.model) throw new Error('NOKEY');
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(g.model)}:generateContent?key=${encodeURIComponent(g.key)}`;
-  const fast = /flash/i.test(g.model) && !/pro/i.test(g.model);
-  const mk = noThink => JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { temperature: .6, responseMimeType: 'application/json', ...(fast && !noThink ? { thinkingConfig: { thinkingBudget: 0 } } : {}) } });
-  let res, j, noThink = false;
-  for (let i = 0; i < 3; i++) {
-    res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: mk(noThink) });
-    j = await res.json().catch(() => ({}));
-    if (res.ok) break;
-    if (res.status === 400 && fast && !noThink && /think/i.test((j.error && j.error.message) || '')) { noThink = true; continue; }
-    if (![429, 500, 503].includes(res.status)) break;
-    await new Promise(r => setTimeout(r, 1500));
+  const models = [g.model, 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'].filter((m, i, a) => m && a.indexOf(m) === i);
+  let res, j;
+  for (const model of models) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(g.key)}`;
+    const fast = /flash/i.test(model) && !/pro/i.test(model);
+    const mk = noThink => JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { temperature: .6, responseMimeType: 'application/json', ...(fast && !noThink ? { thinkingConfig: { thinkingBudget: 0 } } : {}) } });
+    let noThink = false;
+    for (let i = 0; i < 3; i++) {
+      res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: mk(noThink) });
+      j = await res.json().catch(() => ({}));
+      if (res.ok) break;
+      if (res.status === 400 && fast && !noThink && /think/i.test((j.error && j.error.message) || '')) { noThink = true; continue; }
+      if (![429, 500, 503].includes(res.status)) break;
+      if (i < 2) await new Promise(r => setTimeout(r, 1200 * (i + 1)));
+    }
+    if (res.ok || ![404, 429, 500, 503].includes(res.status)) break;
   }
   if (!res.ok) {
     const m = (j.error && j.error.message) || '';
