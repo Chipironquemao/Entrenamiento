@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080808">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Mi gym">
 <meta name="format-detection" content="telephone=no">
 <title>Mi gym</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2716%27%20fill%3D%27%233d7bff%27/%3E%3Cpath%20d%3D%27M19%2024v16M45%2024v16M12%2028v8M52%2028v8M19%2032h26%27%20stroke%3D%27white%27%20stroke-width%3D%275%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2716%27%20fill%3D%27%23ffe45e%27/%3E%3Cpath%20d%3D%27M19%2024v16M45%2024v16M12%2028v8M52%2028v8M19%2032h26%27%20stroke%3D%27%231a1500%27%20stroke-width%3D%275%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..700&display=swap" rel="stylesheet">
@@ -95,31 +96,31 @@ input::placeholder,textarea::placeholder{color:var(--faint)}
   --font-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --font-display:'Bricolage Grotesque','Inter',system-ui,-apple-system,sans-serif;
   --r-card:22px; --r-pill:999px;
-  --bg:#080808; --ink:#f5f5f5; --muted:#a3a3a3; --faint:#737373;
-  --card:#161616; --card2:#222222; --line:rgba(255,255,255,.09); --line-strong:rgba(255,255,255,.18);
-  --input-bg:#0f0f0f; --ghost-bg:rgba(255,255,255,.04);
+  --bg:#000000; --ink:#f5f5f5; --muted:#a3a3a3; --faint:#737373;
+  --card:#0d0d0d; --card2:#1a1a1a; --line:rgba(255,255,255,.09); --line-strong:rgba(255,255,255,.18);
+  --input-bg:#000000; --ghost-bg:rgba(255,255,255,.04);
   --accent:#ffe45e; --accent-rgb:255,228,94; --accent-soft:rgba(255,228,94,.16); --accent-text:#ffe97f; --on-accent:#1a1500;
   --btn-bg:var(--accent); --btn-ink:var(--on-accent);
   --chip:rgba(255,255,255,.07); --chip2:rgba(255,255,255,.06); --pill-bg:rgba(255,255,255,.09);
   --good:#5ee9a0; --good-bg:rgba(94,233,160,.15); --warn:#ffc15a; --warn-text:#ffd994; --warn-bg:rgba(255,193,90,.12);
   --danger:#ff7a7a; --danger-line:rgba(255,122,122,.4);
-  --sheet-bg:#1a1a1a; --scrim:rgba(0,0,0,.66); --focus:#ffe97f; --toast-bg:#f5f5f5; --toast-ink:#080808;
-  --tab-bg:rgba(26,26,26,.9); --shadow:0 12px 34px rgba(0,0,0,.5); --ph:#666666;
-  --live-bg:linear-gradient(135deg,#2a2a2a,#171717); --dock-bg:#222222; --dock-line:rgba(255,228,94,.5); --dock-lbl:#d4d4d4;
-  --page-bg:radial-gradient(900px 520px at 88% -8%,rgba(255,228,94,.15),transparent 62%),radial-gradient(700px 480px at -10% 105%,rgba(255,228,94,.06),transparent 60%),var(--bg);
+  --sheet-bg:#101010; --scrim:rgba(0,0,0,.66); --focus:#ffe97f; --toast-bg:#f5f5f5; --toast-ink:#000000;
+  --tab-bg:rgba(40,40,40,.35); --shadow:0 12px 34px rgba(0,0,0,.5); --ph:#666666;
+  --live-bg:linear-gradient(135deg,#222222,#0d0d0d); --dock-bg:#121212; --dock-line:rgba(255,228,94,.5); --dock-lbl:#d4d4d4;
+  --page-bg:radial-gradient(1000px 620px at 85% -10%,rgba(255,228,94,.30),transparent 65%),radial-gradient(800px 520px at -10% 108%,rgba(255,228,94,.12),transparent 62%),var(--bg);
   color-scheme:dark;
 }
 :root[data-theme=light]{
   --bg:#ffffff; --ink:#171717; --muted:#6b6b6b; --faint:#9a9a9a;
   --card:#ffffff; --card2:#f4f4f4; --line:rgba(0,0,0,.09); --line-strong:rgba(0,0,0,.2);
   --input-bg:#fafafa; --ghost-bg:rgba(0,0,0,.03);
-  --accent:#ffdc3d; --accent-rgb:255,220,61; --accent-soft:rgba(255,220,61,.28); --accent-text:#7d6200; --on-accent:#1a1500;
+  --accent:#ffdc3d; --accent-rgb:255,220,61; --accent-soft:rgba(255,220,61,.28); --accent-text:#171717; --on-accent:#1a1500;
   --chip:rgba(0,0,0,.06); --chip2:rgba(0,0,0,.05); --pill-bg:rgba(0,0,0,.07);
   --good:#1fbf75; --good-bg:rgba(31,191,117,.14); --warn:#b86e00; --warn-text:#8a5200; --warn-bg:rgba(255,220,61,.28);
   --danger:#d33a3a; --danger-line:rgba(211,58,58,.4);
   --sheet-bg:#ffffff; --scrim:rgba(0,0,0,.4); --focus:#b38900; --toast-bg:#171717; --toast-ink:#ffffff;
-  --tab-bg:rgba(255,255,255,.92); --shadow:0 10px 28px rgba(0,0,0,.14); --ph:#b3b3b3;
-  --live-bg:linear-gradient(135deg,#fff6c9,#ffeb8a); --dock-bg:#222222; --dock-line:rgba(255,228,94,.6); --dock-lbl:#d4d4d4;
+  --tab-bg:rgba(255,255,255,.35); --shadow:0 10px 28px rgba(0,0,0,.14); --ph:#b3b3b3;
+  --live-bg:linear-gradient(135deg,#fff6c9,#ffeb8a); --dock-bg:#121212; --dock-line:rgba(255,228,94,.6); --dock-lbl:#d4d4d4;
   --page-bg:radial-gradient(900px 520px at 88% -8%,rgba(255,220,61,.30),transparent 62%),radial-gradient(700px 480px at -10% 105%,rgba(255,220,61,.12),transparent 60%),var(--bg);
   color-scheme:light;
 }
@@ -145,7 +146,7 @@ input::placeholder,textarea::placeholder{color:var(--faint)}
 .btn.good{background:var(--good);color:#06281a}
 
 /* Barra de pestañas */
-.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),536px);display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px;border-radius:30px;background:var(--tab-bg);border:1px solid var(--line-strong);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:var(--shadow);z-index:40}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),536px);display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px;border-radius:30px;background:var(--tab-bg);border:1px solid var(--line-strong);backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%);box-shadow:var(--shadow);z-index:40}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border-radius:24px;font-size:11.5px;font-weight:600;color:var(--muted);text-decoration:none}
 .tab svg{width:23px;height:23px}
 .tab.on{background:var(--accent);color:var(--on-accent)}
@@ -171,7 +172,7 @@ input::placeholder,textarea::placeholder{color:var(--faint)}
 .wk-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;margin:0 -16px 14px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:linear-gradient(var(--bg) 78%,transparent)}
 .wk-top .t{flex:1;min-width:0}
 .wk-top h1{font-family:var(--font-display);font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wk-top .el{font-family:var(--font-display);font-size:26px;font-weight:700;color:var(--accent-text);letter-spacing:-.01em;line-height:1.1}
+.wk-top .el{font-family:var(--font-display);font-size:26px;font-weight:700;color:var(--ink);letter-spacing:-.01em;line-height:1.1}
 .ex{padding:14px 12px 12px}
 .ex>header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:0 4px 10px}
 .ex h3{font-family:var(--font-display);font-size:19px;font-weight:700;letter-spacing:-.01em}
@@ -277,6 +278,8 @@ input::placeholder,textarea::placeholder{color:var(--faint)}
 .seg button.on{background:var(--accent);color:var(--on-accent);border-color:transparent}
 .rest-dock{color:#fff}
 .rest-dock .btn,.rest-dock button{color:#fff}
+.tabbar{border-color:rgba(255,255,255,.22);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.28)}
+:root[data-theme=light] .tabbar{border-color:rgba(255,255,255,.7);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.9)}
 
 </style>
 </head>
@@ -1160,7 +1163,7 @@ function applyTheme() {
   const pref = lsGet(THEME_KEY, 'auto');
   const dark = pref === 'dark' || (pref === 'auto' && !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches));
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#080808' : '#ffffff';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#000000' : '#ffffff';
 }
 applyTheme();
 try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme); } catch (e) {}
