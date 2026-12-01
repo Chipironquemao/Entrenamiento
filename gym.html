@@ -91,6 +91,10 @@ input::placeholder,textarea::placeholder{color:var(--faint)}
 .spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--line-strong);border-top-color:var(--ink);animation:spin .8s linear infinite;margin:60px auto}
 @keyframes spin{to{transform:rotate(360deg)}}
 
+.feel-chips{gap:10px}.chip.feel{min-width:72px;justify-content:center;padding:0 14px;min-height:46px}.batt{width:34px;height:18px;display:block}
+.batt{width:42px;height:22px}
+.chip.feel{min-width:84px}
+
 /* ===== App de gimnasio: amarillo, claro u oscuro, números grandes ===== */
 :root{
   --font-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
@@ -435,10 +439,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet()
 
 /* ---------- Ventanas deslizantes (sheet) ---------- */
 let sheetEl = null;
-function openSheet({ title = '', html = '', onOpen = null, onClose = null }) {
+function openSheet({ title = '', html = '', onOpen = null, onClose = null, side = false }) {
   closeSheet(true);
   const wrap = document.createElement('div');
-  wrap.className = 'sheet-wrap';
+  wrap.className = 'sheet-wrap' + (side ? ' side' : '');
   wrap.innerHTML = `<div class="sheet-backdrop" data-act="sheet-close"></div>
     <section class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
       <div class="sheet-grip"></div>
@@ -493,6 +497,10 @@ const chipValue = (root, name) => {
   const on = $$('.chip.on', g).map(c => c.dataset.v);
   return g.hasAttribute('data-multi') ? on : (on[0] ?? null);
 };
+const FEEL_LV = { weak: 1, normal: 2, strong: 3 };
+const batteryIcon = n => `<svg class="batt" viewBox="0 0 34 18" aria-hidden="true"><rect x="1" y="1.5" width="28" height="15" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M31.5 6.5v5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>${[0, 1, 2].map(i => `<rect x="${4.5 + i * 7.9}" y="4.8" width="6" height="8.4" rx="1.6" fill="currentColor" opacity="${i < n ? 1 : .16}"/>`).join('')}</svg>`;
+const feelingChips = (name, sel) => `<div class="chips feel-chips" data-name="${name}" data-toggle>${FEELINGS.map(([v, l]) =>
+  `<button type="button" class="chip feel${sel === v ? ' on' : ''}" data-act="chip" data-v="${v}" aria-label="${esc(l)}" title="${esc(l)}">${batteryIcon(FEEL_LV[v])}</button>`).join('')}</div>`;
 const chipsHTML = (name, opts, sel, { multi = false, toggle = false } = {}) =>
   `<div class="chips" data-name="${name}"${multi ? ' data-multi' : ''}${toggle ? ' data-toggle' : ''}>${opts.map(([v, l]) =>
     `<button type="button" class="chip${(multi ? (sel || []).includes(v) : sel === v) ? ' on' : ''}" data-act="chip" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
@@ -957,7 +965,7 @@ ACT['w-finish'] = () => {
     title: 'Terminar entrenamiento', html: `<p class="muted" style="margin:0 0 14px">${n} ${n === 1 ? 'serie' : 'series'}, ${fmtNum(vol, 0)} kg movidos, ${durTxt((Date.now() - w.startedAt) / 1000) || 'menos de 1 min'}</p>
     ${pend ? `<div class="banner"><span>${pend} ${pend === 1 ? 'serie tiene' : 'series tienen'} datos pero no está marcada con el visto, y no se guardará.</span></div>` : ''}
     <div class="field"><label for="fName">Nombre</label><input id="fName" type="text" value="${esc(w.name)}"></div>
-    <div class="field"><span class="label">¿Cómo te has sentido?</span>${chipsHTML('feeling', FEELINGS.map(f => [f[0], f[1]]), 'normal', { toggle: true })}</div>
+    <div class="field"><span class="label">¿Cómo te has sentido?</span>${feelingChips('feeling', 'normal')}</div>
     <div class="field"><label for="fNotes">Notas</label><textarea id="fNotes" placeholder="Opcional"></textarea></div>
     ${canUpd ? `<label class="chip on" id="updRt" style="display:flex;width:100%;justify-content:center;margin-bottom:14px" data-act="upd-toggle">Actualizar la rutina con los pesos de hoy</label>` : ''}
     <button class="btn good block" data-act="w-save">Guardar entrenamiento</button>`
