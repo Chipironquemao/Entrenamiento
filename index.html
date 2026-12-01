@@ -307,6 +307,9 @@ body[data-theme=lavanda]{--bg1:#ddd3f6;--bg2:#f7f4ff;--bg3:#e8dcf8}
 .special-line{font-weight:600;margin:0 0 10px}
 .ev{top:3px;right:5px;font-size:12px}
 .ev{top:2px;right:2px;font-size:10px}.cal-cell.has .ev{top:1px;right:1px}
+.ev{width:13px;height:13px;color:var(--muted);display:grid;place-items:center}.ev svg{width:13px;height:13px}
+.cal-cell.has .ev{top:3px;right:3px}
+.special-line{display:flex;align-items:center;gap:8px}.sp-ic{width:18px;height:18px;color:var(--muted)}.sp-ic svg{width:18px;height:18px}
 
 /* Entrenador */
 .coach-view{padding-bottom:84px}
@@ -964,14 +967,34 @@ function easterOf(y) {
     mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
   return `${y}-${pad2(mo)}-${pad2(da)}`;
 }
-const SPECIAL = { '01-01': ['🎆', 'Año Nuevo'], '01-06': ['👑', 'Reyes Magos'], '02-14': ['💝', 'San Valentín'], '03-20': ['🌱', 'Inicio de la primavera'], '05-01': ['🛠️', 'Día del Trabajo'],
-  '06-21': ['☀️', 'Inicio del verano'], '09-22': ['🍂', 'Inicio del otoño'], '10-12': ['🇪🇸', 'Fiesta Nacional'], '10-31': ['🎃', 'Halloween'], '11-01': ['🕯️', 'Todos los Santos'],
-  '12-08': ['⭐', 'Inmaculada Concepción'], '12-21': ['❄️', 'Inicio del invierno'], '12-24': ['🎄', 'Nochebuena'], '12-25': ['🎅', 'Navidad'], '12-31': ['🥂', 'Nochevieja'] };
+const EVI = {
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/>',
+  crown: '<path d="M4 18h16M4 18L3 8l5 4 4-7 4 7 5-4-1 10"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  sprout: '<path d="M12 20v-8M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 14c0-3 2.5-5 6-5 0 3-2.5 5-6 5z"/>',
+  work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  egg: '<path d="M12 3c4 0 7 6 7 11a7 7 0 0 1-14 0c0-5 3-11 7-11zM6 14l3-2 3 2 3-2 3 2"/>',
+  leaf: '<path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15zM5 19l8-8"/>',
+  flag: '<path d="M5 21V4M5 5h13l-3 4 3 4H5"/>',
+  ghost: '<path d="M5 20V11a7 7 0 0 1 14 0v9l-3.5-2-3.5 2-3.5-2z"/><path d="M9.5 11h.01M14.5 11h.01"/>',
+  candle: '<rect x="9" y="10" width="6" height="10" rx="1"/><path d="M12 3c1.5 2 2 3 0 5-2-2-1.5-3 0-5z"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  snow: '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/>',
+  tree: '<path d="M12 3l-5 6h3l-4 5h4l-3 4h10l-3-4h4l-4-5h3zM12 18v3"/>',
+  gift: '<rect x="4" y="10" width="16" height="10" rx="1"/><path d="M3 7h18v3H3zM12 7v13M12 7c-2 0-4-1-4-2.5S10 2 12 7zM12 7c2 0 4-1 4-2.5S14 2 12 7z"/>',
+  glass: '<path d="M8 3h8l-1 7a3 3 0 0 1-6 0zM12 13v7M8.5 20h7"/>'
+};
+const evSvg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EVI[k]}</svg>`;
+const SPECIAL = { '01-01': ['spark', 'Año Nuevo'], '01-06': ['crown', 'Reyes Magos'], '02-14': ['heart', 'San Valentín'], '03-20': ['sprout', 'Inicio de la primavera'], '05-01': ['work', 'Día del Trabajo'],
+  '06-21': ['sun', 'Inicio del verano'], '09-22': ['leaf', 'Inicio del otoño'], '10-12': ['flag', 'Fiesta Nacional'], '10-31': ['ghost', 'Halloween'], '11-01': ['candle', 'Todos los Santos'],
+  '12-08': ['star', 'Inmaculada Concepción'], '12-21': ['snow', 'Inicio del invierno'], '12-24': ['tree', 'Nochebuena'], '12-25': ['gift', 'Navidad'], '12-31': ['glass', 'Nochevieja'] };
 function specialOf(ds) {
-  if (ds === easterOf(+ds.slice(0, 4))) return ['🐣', 'Domingo de Pascua'];
+  if (ds === easterOf(+ds.slice(0, 4))) return ['egg', 'Domingo de Pascua'];
   return SPECIAL[ds.slice(5)] || null;
 }
 function dayColors(ds, d) {
+  if (d.g.length) return ['var(--goal)'];
   const c = [], add = v => { if (v && !c.includes(v)) c.push(v); };
   if (d.w.length || gymScheduled(ds)) add('var(--gym)');
   d.s.filter(s => s.status !== 'skipped').forEach(s => add((KINDS[s.kind] || KINDS.other)[1]));
@@ -997,7 +1020,7 @@ function viewCal() {
   for (let d = 1; d <= n; d++) {
     const ds = `${ym}-${pad2(d)}`, x = ix[ds] || { s: [], a: [], w: [], z: null, g: [] };
     const cc = dayColors(ds, x), st = cc.length ? ` style="--o1:${cc[0]};${cc[1] ? `--o2:${cc[1]}` : ''}"` : '';
-    cells += `<button class="cal-cell${ds === t ? ' today' : ''}${cc.length ? ' has' : ''}${cc.length > 1 ? ' two' : ''}" data-act="cal-day" data-date="${ds}"${st} aria-label="${esc(dateLong(ds))}"><span>${d}</span>${(() => { const sp = specialOf(ds); return sp ? `<span class="ev" data-tip="${esc(sp[1])}" aria-label="${esc(sp[1])}">${sp[0]}</span>` : ''; })()}<span class="marks">${marksFor(x, ds)}</span></button>`;
+    cells += `<button class="cal-cell${ds === t ? ' today' : ''}${cc.length ? ' has' : ''}${cc.length > 1 ? ' two' : ''}" data-act="cal-day" data-date="${ds}"${st} aria-label="${esc(dateLong(ds))}"><span>${d}</span>${(() => { const sp = specialOf(ds); return sp ? `<span class="ev" data-tip="${esc(sp[1])}" aria-label="${esc(sp[1])}">${evSvg(sp[0])}</span>` : ''; })()}<span class="marks">${marksFor(x, ds)}</span></button>`;
   }
   return pageTop('Calendario', 'Tus entrenos, pasados y futuros') + `
     <div class="cal-head"><h2>${esc(monthTitle(ym))}</h2><div class="cal-nav">
@@ -1005,8 +1028,7 @@ function viewCal() {
       <button class="btn small ghost" data-act="cal-today">Hoy</button>
       <button class="icon-btn" data-act="cal-next" aria-label="Mes siguiente">${ICON.chevR}</button></div></div>
     <div class="cal-grid">${WEEKDAYS_SHORT.map(w => `<div class="cal-wd">${w}</div>`).join('')}${cells}</div>
-    <div class="legend"><span><i class="lg" style="--c:var(--gym)"></i>Gimnasio</span><span><i class="lg" style="--c:var(--run)"></i>Correr</span><span><i class="lg" style="--c:var(--long)"></i>Sesión larga</span><span><i class="lg" style="--c:var(--goal)"></i>Objetivo</span></div>
-    <div class="legend"><span><span class="mk">${MK_ICON.gym}</span>Pendiente</span><span><span class="mk done">${MK_ICON.gym}</span>Hecho</span><span><span class="mk">${MK_ICON.run}</span>Correr pendiente</span><span><span class="mk done">${MK_ICON.run}</span>Correr hecho</span></div>`;
+    <div class="legend"><span><i class="lg" style="--c:var(--gym)"></i>Gimnasio</span><span><i class="lg" style="--c:var(--run)"></i>Correr</span><span><i class="lg" style="--c:var(--long)"></i>Sesión larga</span><span><i class="lg" style="--c:var(--goal)"></i>Objetivo</span></div>`;
 }
 const shiftMonth = k => { const [y, m] = S.calMonth.split('-').map(Number), d = new Date(y, m - 1 + k, 1); S.calMonth = d.getFullYear() + '-' + pad2(d.getMonth() + 1); render(); };
 ACT['cal-prev'] = () => shiftMonth(-1);
@@ -1017,7 +1039,7 @@ ACT['cal-day'] = el => openDay(el.dataset.date);
 function openDay(d) {
   const x = buildIndex()[d] || { s: [], a: [], w: [], z: null, g: [] };
   let h = '';
-  const sp = specialOf(d); if (sp) h += `<p class="special-line">${sp[0]} ${esc(sp[1])}</p>`;
+  const sp = specialOf(d); if (sp) h += `<p class="special-line"><span class="sp-ic">${evSvg(sp[0])}</span>${esc(sp[1])}</p>`;
   if (x.g.length) h += `<div class="day-sec">Objetivo</div><ul class="rows">${x.g.map(g => `<li class="row"><span class="kbar" style="--c:var(--goal)"></span><div class="row-main"><strong>${esc(g.title)}</strong><span class="meta">${esc(targetChips(g).join(', '))}</span></div></li>`).join('')}</ul>`;
   if (x.s.length) h += `<div class="day-sec">Sesiones planificadas</div><ul class="rows">${x.s.map(s => sessionRow(s, { full: true })).join('')}</ul>`;
   if (x.a.length) h += `<div class="day-sec">Actividades</div><ul class="rows">${x.a.map(a => activityRow(a)).join('')}</ul>`;
@@ -1523,7 +1545,7 @@ async function geminiChat(system, contents) {
   const g = lsGet('mi.gemini') || {};
   if (!g.key || !g.model) throw new Error('NOKEY');
   const models = [g.model, 'gemini-2.5-flash', ...(g.models || []), 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'].filter((m, i, a) => m && a.indexOf(m) === i).slice(0, 6);
-  let res, j, usedModel = g.model;
+  let res, j, usedModel = g.model; const tried = [];
   for (const model of models) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(g.key)}`;
     const fast = /flash/i.test(model) && !/pro/i.test(model);
@@ -1533,18 +1555,19 @@ async function geminiChat(system, contents) {
       res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: mk(noThink) });
       j = await res.json().catch(() => ({}));
       if (res.ok) break;
-      if (res.status === 400 && fast && !noThink && /think/i.test((j.error && j.error.message) || '')) { noThink = true; continue; }
+      if (res.status === 400 && fast && !noThink && !/API key/i.test((j.error && j.error.message) || '')) { noThink = true; continue; }
       if (![429, 500, 503].includes(res.status)) break;
       if (i < 1) await new Promise(r => setTimeout(r, 1500));
     }
-    if (res.ok || ![404, 429, 500, 503].includes(res.status)) break;
+    if (!res.ok) tried.push(`${model}: ${res.status}`);
+    if (res.ok || (res.status === 400 && /API key/i.test((j.error && j.error.message) || ''))) break;
   }
   if (!res.ok) {
     const m = (j.error && j.error.message) || '';
     if (res.status === 400 && /API key/i.test(m)) throw new Error('Google no reconoce tu clave. Revísala en Ajustes.');
     if (res.status === 429) throw new Error('Has llegado al límite de uso de Gemini por ahora. Espera un minuto e inténtalo otra vez.' + (m ? ' Google dice: ' + m.slice(0, 140) : ''));
-    if (res.status === 503 || res.status === 500) throw new Error(`Gemini está saturado en este momento (probé con ${models.length} modelos, el último fue ${usedModel}). Inténtalo de nuevo en un rato.${m ? ' Google dice: ' + m.slice(0, 140) : ''}`);
-    throw new Error(`${m || 'Error ' + res.status} (modelo ${usedModel})`);
+    if (res.status === 503 || res.status === 500) throw new Error(`Gemini está saturado en este momento (${tried.join(', ')}). Inténtalo de nuevo en un rato.${m ? ' Google dice: ' + m.slice(0, 140) : ''}`);
+    throw new Error(`${m || 'Error ' + res.status} (${tried.join(', ') || usedModel})`);
   }
   const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
   const out = parts.map(p => p.text || '').join('').trim();
