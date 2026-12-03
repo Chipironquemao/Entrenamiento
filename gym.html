@@ -617,6 +617,7 @@ async function boot({ appName, onReady }) {
   let cfg = lsGet(CFG_KEY) || {};
   if (BAKED.url && BAKED.key) cfg = { url: BAKED.url, key: BAKED.key };
   if (!cfg.url || !cfg.key) { renderSetup(root, appName); return; }
+  BAKED.url = cfg.url; BAKED.key = cfg.key;
   if (window.__supaReady) await window.__supaReady;      // espera a la librería de conexión
   if (!window.supabase || !window.supabase.createClient) {
     root.innerHTML = gateScreen(appName, 'No se pudo cargar la librería de conexión.', `
@@ -854,14 +855,15 @@ ACT['w-check'] = el => {
     if (s.reps === '' || isNaN(Number(s.reps))) { toast('Anota las repeticiones.', 'error'); return; }
     s.done = true; unlockAudio();
     G.w.rest = { end: Date.now() + ex.rest * 1000, total: ex.rest, done: false };
-  } else { s.done = false; G.w.rest = null; }
+    G.w.restTxt = { title: 'Descanso terminado', body: nextLabel(+el.dataset.e, si) }; pushSchedule(G.w.rest.end, G.w.restTxt);
+  } else { s.done = false; G.w.rest = null; pushCancel(); }
   saveDraft(); render();
 };
 ACT['w-kind'] = el => { const s = G.w.exs[+el.dataset.e].sets[+el.dataset.s]; s.kind = s.kind === 'warmup' ? 'normal' : 'warmup'; saveDraft(); render(); };
 ACT['set-add'] = el => { const ex = G.w.exs[+el.dataset.e], last = ex.sets[ex.sets.length - 1]; ex.sets.push({ id: uid(), kind: 'normal', kg: '', reps: '', done: false }); saveDraft(); render(); };
-ACT['rest-skip'] = () => { G.w.rest = null; saveDraft(); tick(); };
-ACT['rest-plus'] = () => { if (G.w.rest) { G.w.rest.end += 15000; G.w.rest.total += 15; G.w.rest.done = false; saveDraft(); tick(); } };
-ACT['rest-minus'] = () => { if (G.w.rest) { G.w.rest.end -= 15000; saveDraft(); tick(); } };
+ACT['rest-skip'] = () => { G.w.rest = null; pushCancel(); saveDraft(); tick(); };
+ACT['rest-plus'] = () => { if (G.w.rest) { G.w.rest.end += 15000; G.w.rest.total += 15; G.w.rest.done = false; pushSchedule(G.w.rest.end, G.w.restTxt); saveDraft(); tick(); } };
+ACT['rest-minus'] = () => { if (G.w.rest) { G.w.rest.end -= 15000; pushSchedule(G.w.rest.end, G.w.restTxt); saveDraft(); tick(); } };
 
 let tickTimer = null, AC = null, lock = null;
 const startTick = () => { if (!tickTimer) tickTimer = setInterval(tick, 250); };
@@ -873,6 +875,7 @@ function tick() {
   if (!r) { dock.classList.add('hidden'); return; }
   dock.classList.remove('hidden');
   const left = Math.max(0, Math.ceil((r.end - Date.now()) / 1000));
+  if (left <= 4 && !r.done && G.pushId && document.visibilityState === 'visible') pushCancel();   // si lo estás viendo, ya suena en la app
   if (left === 0 && !r.done) { r.done = true; r.doneAt = Date.now(); saveDraft(); beep(); }
   if (r.done && Date.now() - r.doneAt > 4500) { G.w.rest = null; saveDraft(); dock.classList.add('hidden'); return; }
   $('#restT').textContent = r.done ? '¡Ya!' : fmtDuration(left);
@@ -902,6 +905,7 @@ ACT['w-menu'] = () => openSheet({
 });
 ACT['w-rename'] = () => { G.w.name = ($('#wName').value.trim() || G.w.name); saveDraft(); closeSheet(); render(); };
 ACT['w-discard'] = async () => {
+  pushCancel();
   if (!await confirmDialog({ title: '¿Descartar el entrenamiento?', text: 'Se perderá lo que hayas anotado.', ok: 'Descartar', danger: true })) return;
   G.w = null; lsDel(DRAFT); location.hash = '#entrenar';
 };
@@ -978,6 +982,7 @@ ACT['w-finish'] = () => {
 };
 ACT['upd-toggle'] = el => el.classList.toggle('on');
 ACT['w-save'] = el => withBusy(el, async () => {
+  pushCancel();
   const w = G.w, name = $('#fName').value.trim() || w.name, feeling = chipValue($('.sheet'), 'feeling'), notes = $('#fNotes').value.trim() || null, updRt = $('#updRt') && $('#updRt').classList.contains('on');
   const end = Date.now(), workout = { id: w.id, routine_id: w.routineId, name, started_at: new Date(w.startedAt).toISOString(), ended_at: new Date(end).toISOString(), duration_sec: Math.round((end - w.startedAt) / 1000), feeling, notes };
   const sets = [], prs = []; let vol = 0, n = 0;
@@ -1182,6 +1187,64 @@ applyTheme();
 try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme); } catch (e) {}
 ACT['set-theme'] = el => { lsSet(THEME_KEY, el.dataset.v); applyTheme(); render(); };
 
+/* ---------- AVISOS (notificaciones push) ---------- */
+const VAPID_PUBLIC = 'BLiVWHfmEItoXmW0l8dz6HLyca2USuf9tjFboknwhbh_WjWZsrjrWyY1cNr3-zz89GWz8cSS6PKFFStNr5R0sAM';
+const pushSub = () => lsGet('gym.push');
+const pushFn = () => lsGet('gym.pushfn') || 'descanso';
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const b64u8 = b => { const p = '='.repeat((4 - b.length % 4) % 4), r = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
+async function pushCancel() {
+  const id = G.pushId; G.pushId = null; if (!id) return;
+  try { await sb.from('rest_timers').upsert({ id, cancelled: true }, { onConflict: 'id' }); } catch (e) { }
+}
+async function pushSchedule(endMs, text) {
+  if (!pushSub() || !navigator.onLine) return;
+  await pushCancel();
+  const id = uid(); G.pushId = id;
+  try {
+    const { error } = await sb.from('rest_timers').upsert({ id, send_at: new Date(endMs).toISOString(), cancelled: false }, { onConflict: 'id' });
+    if (error) throw error;
+    const { data } = await sb.auth.getSession(); const tk = data && data.session && data.session.access_token;
+    const res = await fetch(`${BAKED.url}/functions/v1/${encodeURIComponent(pushFn())}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk, apikey: BAKED.key },
+      body: JSON.stringify({ id, at: endMs, sub: pushSub(), title: (text && text.title) || 'Descanso terminado', body: (text && text.body) || 'Toca la siguiente serie' }) });
+    if (!res.ok) throw new Error('función ' + res.status);
+    return true;
+  } catch (e) { console.warn('aviso', e); G.pushId = null; return false; }
+}
+function nextLabel(ei, si) {
+  const ex = G.w.exs[ei]; if (!ex) return '';
+  if (si + 1 < ex.sets.length) return `${ex.name}, serie ${si + 2}`;
+  const nx = G.w.exs[ei + 1]; return nx ? `Siguiente: ${nx.name}` : 'Último ejercicio hecho';
+}
+ACT['push-on'] = el => withBusy(el, async () => {
+  if (!pushSupported()) { toast('Abre Mi gym desde el icono de la pantalla de inicio para activar los avisos.', 'error'); return; }
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') { toast('No diste permiso. Actívalo en Ajustes del iPhone > Notificaciones > Mi gym.', 'error'); return; }
+  let reg; try { reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; } catch (e) { toast('No encuentro sw.js. Súbelo a GitHub junto a gym.html.', 'error'); return; }
+  const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u8(VAPID_PUBLIC) });
+  lsSet('gym.push', sub.toJSON()); toast('Avisos activados'); render();
+}, 'Activando…');
+ACT['push-off'] = async () => {
+  try { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) { }
+  lsDel('gym.push'); toast('Avisos desactivados'); render();
+};
+ACT['push-test'] = async el => {
+  toast('Bloquea el móvil. En unos 10 segundos debería llegarte el aviso.');
+  const ok = await pushSchedule(Date.now() + 10000, { title: 'Mi gym', body: 'Los avisos funcionan' });
+  if (!ok) toast('No se pudo enviar. Revisa que la función "' + pushFn() + '" esté creada y el SQL 05 ejecutado.', 'error');
+};
+ACT['push-fn-save'] = () => { const v = ($('#pushFn').value || '').trim(); lsSet('gym.pushfn', v || 'descanso'); toast('Guardado'); };
+function pushBlock() {
+  const iosNeedsHome = /iphone|ipad/i.test(navigator.userAgent) && !(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+  let body;
+  if (!pushSupported() || iosNeedsHome) body = '<p class="hint">Para activarlo, abre Mi gym desde el <b>icono de la pantalla de inicio</b> (no desde Safari).</p>';
+  else if (Notification.permission === 'denied') body = '<p class="hint">Los avisos están bloqueados. Actívalos en Ajustes del iPhone > Notificaciones > Mi gym.</p>';
+  else if (pushSub()) body = `<p class="hint">Activados en este dispositivo.</p><button class="btn ghost block" data-act="push-test">Probar aviso</button><button class="btn ghost block" data-act="push-off" style="margin-top:8px">Desactivar</button>`;
+  else body = '<button class="btn block" data-act="push-on">Activar avisos</button>';
+  return `<section class="card settings-block"><h3>Avisos de descanso</h3><p>Un aviso cuando acabe el descanso, también con el móvil bloqueado (y en el Apple Watch).</p>${body}
+    <details style="margin-top:10px"><summary class="muted">Avanzado</summary><div class="field"><label for="pushFn">Nombre de la función en Supabase</label><input id="pushFn" type="text" value="${esc(pushFn())}" autocapitalize="none"></div><button class="btn ghost block" data-act="push-fn-save">Guardar</button></details></section>`;
+}
+
 /* ---------- AJUSTES ---------- */
 function viewSettings() {
   return pageTop('Ajustes', G.email, { back: '#entrenar', gear: false }) + `
@@ -1190,6 +1253,7 @@ function viewSettings() {
     <section class="card settings-block"><h3>Descanso por defecto</h3><p>Segundos de descanso entre series en ejercicios sin descanso propio.</p>
       <div class="field"><input id="setRest" type="number" inputmode="numeric" min="15" max="600" value="${restDefault()}" aria-label="Segundos"></div>
       <button class="btn block" data-act="set-rest">Guardar</button></section>
+    ${pushBlock()}
     <section class="card settings-block"><h3>App principal</h3><p>Calendario, planes, sueño y el Entrenador.</p><a class="btn ghost block" href="index.html">Abrir la app principal</a></section>
     <section class="card settings-block"><h3>Tus datos</h3><p>Descarga una copia de todo en un archivo.</p><button class="btn ghost block" data-act="export">${ICON.download} Descargar copia de seguridad</button></section>
     <button class="btn danger block" data-act="sign-out" style="margin-top:16px">${ICON.logout} Cerrar sesión</button>`;
