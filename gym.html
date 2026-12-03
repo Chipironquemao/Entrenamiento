@@ -106,11 +106,11 @@ input::placeholder,textarea::placeholder{color:var(--faint)}
   --accent:#ffe45e; --accent-rgb:255,228,94; --accent-soft:rgba(255,228,94,.16); --accent-text:#ffe97f; --on-accent:#1a1500;
   --btn-bg:var(--accent); --btn-ink:var(--on-accent);
   --chip:rgba(255,255,255,.07); --chip2:rgba(255,255,255,.06); --pill-bg:rgba(255,255,255,.09);
-  --good:#5ee9a0; --good-bg:rgba(94,233,160,.15); --warn:#ffc15a; --warn-text:#ffd994; --warn-bg:rgba(255,193,90,.12);
+  --good:#5ee9a0; --good-bg:rgba(94,233,160,.15); --warn:#ffe45e; --warn-text:#ffe97f; --warn-bg:rgba(255,228,94,.14);
   --danger:#ff7a7a; --danger-line:rgba(255,122,122,.4);
-  --sheet-bg:#101010; --scrim:rgba(0,0,0,.66); --focus:#ffe97f; --toast-bg:#f5f5f5; --toast-ink:#000000;
+  --sheet-bg:#101010; --scrim:rgba(0,0,0,.66); --focus:#ffe45e; --toast-bg:#f5f5f5; --toast-ink:#000000;
   --tab-bg:rgba(40,40,40,.35); --shadow:0 12px 34px rgba(0,0,0,.5); --ph:#666666;
-  --live-bg:linear-gradient(135deg,#222222,#0d0d0d); --dock-bg:#121212; --dock-line:rgba(255,228,94,.5); --dock-lbl:#d4d4d4;
+  --live-bg:linear-gradient(135deg,#222222,#0d0d0d); --dock-bg:#121212; --dock-line:rgba(255,255,255,.16); --dock-lbl:#d4d4d4;
   --page-bg:radial-gradient(1000px 620px at 85% -10%,rgba(255,228,94,.30),transparent 65%),radial-gradient(800px 520px at -10% 108%,rgba(255,228,94,.12),transparent 62%),var(--bg);
   color-scheme:dark;
 }
@@ -120,11 +120,11 @@ input::placeholder,textarea::placeholder{color:var(--faint)}
   --input-bg:#fafafa; --ghost-bg:rgba(0,0,0,.03);
   --accent:#ffdc3d; --accent-rgb:255,220,61; --accent-soft:rgba(255,220,61,.28); --accent-text:#171717; --on-accent:#1a1500;
   --chip:rgba(0,0,0,.06); --chip2:rgba(0,0,0,.05); --pill-bg:rgba(0,0,0,.07);
-  --good:#1fbf75; --good-bg:rgba(31,191,117,.14); --warn:#b86e00; --warn-text:#8a5200; --warn-bg:rgba(255,220,61,.28);
+  --good:#1fbf75; --good-bg:rgba(31,191,117,.14); --warn:#171717; --warn-text:#171717; --warn-bg:rgba(255,220,61,.32);
   --danger:#d33a3a; --danger-line:rgba(211,58,58,.4);
-  --sheet-bg:#ffffff; --scrim:rgba(0,0,0,.4); --focus:#b38900; --toast-bg:#171717; --toast-ink:#ffffff;
+  --sheet-bg:#ffffff; --scrim:rgba(0,0,0,.4); --focus:#ffdc3d; --toast-bg:#171717; --toast-ink:#ffffff;
   --tab-bg:rgba(255,255,255,.35); --shadow:0 10px 28px rgba(0,0,0,.14); --ph:#b3b3b3;
-  --live-bg:linear-gradient(135deg,#fff6c9,#ffeb8a); --dock-bg:#121212; --dock-line:rgba(255,228,94,.6); --dock-lbl:#d4d4d4;
+  --live-bg:linear-gradient(135deg,#fff6c9,#ffeb8a); --dock-bg:#121212; --dock-line:rgba(255,255,255,.16); --dock-lbl:#d4d4d4;
   --page-bg:radial-gradient(900px 520px at 88% -8%,rgba(255,220,61,.30),transparent 62%),radial-gradient(700px 480px at -10% 105%,rgba(255,220,61,.12),transparent 60%),var(--bg);
   color-scheme:light;
 }
@@ -284,6 +284,9 @@ input::placeholder,textarea::placeholder{color:var(--faint)}
 .rest-dock .btn,.rest-dock button{color:#fff}
 .tabbar{border-color:rgba(255,255,255,.22);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.28)}
 :root[data-theme=light] .tabbar{border-color:rgba(255,255,255,.7);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.9)}
+
+.sr .cell:focus,.sr .cell:focus-visible,input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(var(--accent-rgb),.5)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 </style>
 </head>
@@ -668,17 +671,18 @@ const durTxt = sec => { if (!sec) return ''; const m = Math.round(sec / 60); ret
 async function loadAll() {
   try {
     const since = addDays(todayStr(), -365) + 'T00:00:00';
-    const [routines, rex, lib, workouts, sets, settings] = await Promise.all([
+    const [routines, rex, lib, workouts, sets, settings, breaks] = await Promise.all([
       db.all('routines', q => q.eq('archived', false).order('position').order('created_at')),
       db.all('routine_exercises', q => q.order('position')),
       db.all('exercises', q => q.eq('archived', false).order('name')),
       db.all('workouts', q => q.gte('started_at', since).order('started_at', { ascending: false })),
       db.all('workout_sets', q => q.gte('created_at', since).order('created_at')),
       db.one('user_settings'),
+      db.all('schedule_breaks', q => q.order('from_date')).catch(() => []),
     ]);
-    Object.assign(G, { routines, rex, lib, workouts, sets, settings: settings || {}, stale: false });
+    Object.assign(G, { routines, rex, lib, workouts, sets, settings: settings || {}, breaks, stale: false });
     const w40 = workouts.slice(0, 40), ids = new Set(w40.map(w => w.id));
-    lsSet(CACHE, { routines, rex, lib, workouts: w40, sets: sets.filter(s => ids.has(s.workout_id)), settings: G.settings });
+    lsSet(CACHE, { breaks, routines, rex, lib, workouts: w40, sets: sets.filter(s => ids.has(s.workout_id)), settings: G.settings });
   } catch (e) {
     const c = lsGet(CACHE);
     if (!c) throw e;
@@ -756,12 +760,13 @@ function viewHome() {
   if (G.stale) h += `<div class="banner">Sin conexión: se muestran los últimos datos guardados.</div>`;
   if (box.length) h += `<div class="banner"><span>${box.length === 1 ? '1 entreno pendiente' : box.length + ' entrenos pendientes'} de enviar${G.syncErr ? ': ' + esc(G.syncErr) : ''}</span><button class="btn small" data-act="sync-retry">Enviar</button></div>`;
   if (G.w) h += `<section class="live card"><h3>${esc(G.w.name)}</h3><p>Entrenamiento en curso desde las ${new Date(G.w.startedAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</p><a class="btn block" href="#w">Continuar</a></section>`;
+  const tds = todayStr(), inPause = (G.breaks || []).some(b => tds >= b.from_date && tds <= b.to_date);
   const list = [...G.routines].sort((a, b) => ((b.weekdays || []).includes(wd) ? 1 : 0) - ((a.weekdays || []).includes(wd) ? 1 : 0));
   if (!list.length) h += `<div class="card empty">Todavía no tienes ninguna rutina.<br>Pídele una al Entrenador de la app principal o créala tú.<br>
       <a class="btn" href="index.html#coach">Hablar con el Entrenador</a><br><button class="btn ghost" data-act="rt-new" style="margin-top:10px">Crear una yo</button></div>`;
   else {
     h += list.map(r => {
-      const items = rexOf(r.id), isToday = (r.weekdays || []).includes(wd), names = items.slice(0, 4).map(x => exName(x.exercise_id)).join(', ') + (items.length > 4 ? ` y ${items.length - 4} más` : '');
+      const items = rexOf(r.id), isToday = (r.weekdays || []).includes(wd) && !inPause, names = items.slice(0, 4).map(x => exName(x.exercise_id)).join(', ') + (items.length > 4 ? ` y ${items.length - 4} más` : '');
       return `<article class="rt${isToday ? ' today' : ''}">${isToday ? '<span class="today-tag">Toca hoy</span>' : ''}
         <div class="rt-h"><div><h3>${esc(r.name)}</h3><div class="meta">${items.length} ${items.length === 1 ? 'ejercicio' : 'ejercicios'}${items.length ? ', unos ' + estMin(r.id) + ' min' : ''}</div></div>
         <button class="icon-btn" data-act="rt-edit" data-id="${r.id}" aria-label="Editar rutina">${ICON.edit}</button></div>
