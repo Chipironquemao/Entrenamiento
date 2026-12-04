@@ -95,6 +95,8 @@ input::placeholder,textarea::placeholder{color:var(--faint)}
 .batt{width:42px;height:22px}
 .chip.feel{min-width:84px}
 
+.chip.feel{flex-direction:column;gap:5px;min-height:62px;padding:8px 10px;min-width:92px}.chip.feel .fl{font-size:12px;font-weight:600;line-height:1}
+
 /* ===== App principal: claro, suave, fondos elegibles ===== */
 :root{
   --font-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
@@ -442,7 +444,7 @@ function parsePace(v) { const m = String(v || '').trim().match(/^(\d{1,2})[:.](\
 const fmtNum = (n, d = 1) => (n == null || isNaN(n)) ? '–' : Number(n).toLocaleString('es-ES', { maximumFractionDigits: d });
 const numOrNull = v => { v = String(v ?? '').trim().replace(',', '.'); if (v === '') return null; const n = Number(v); return isFinite(n) ? n : null; };
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
-const FEELINGS = [['weak', 'Débil'], ['normal', 'Normal'], ['strong', 'Fuerte']];
+const FEELINGS = [['weak', 'Sin energía'], ['normal', 'Normal'], ['strong', 'Con energía']];
 const feelingLabel = f => (FEELINGS.find(x => x[0] === f) || [, ''])[1];
 
 /* ---------- Iconos ---------- */
@@ -578,7 +580,7 @@ const chipValue = (root, name) => {
 const FEEL_LV = { weak: 1, normal: 2, strong: 3 };
 const batteryIcon = n => `<svg class="batt" viewBox="0 0 34 18" aria-hidden="true"><rect x="1" y="1.5" width="28" height="15" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M31.5 6.5v5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>${[0, 1, 2].map(i => `<rect x="${4.5 + i * 7.9}" y="4.8" width="6" height="8.4" rx="1.6" fill="currentColor" opacity="${i < n ? 1 : .16}"/>`).join('')}</svg>`;
 const feelingChips = (name, sel) => `<div class="chips feel-chips" data-name="${name}" data-toggle>${FEELINGS.map(([v, l]) =>
-  `<button type="button" class="chip feel${sel === v ? ' on' : ''}" data-act="chip" data-v="${v}" aria-label="${esc(l)}" title="${esc(l)}">${batteryIcon(FEEL_LV[v])}</button>`).join('')}</div>`;
+  `<button type="button" class="chip feel${sel === v ? ' on' : ''}" data-act="chip" data-v="${v}" aria-label="${esc(l)}" title="${esc(l)}">${batteryIcon(FEEL_LV[v])}<span class="fl">${esc(l)}</span></button>`).join('')}</div>`;
 const chipsHTML = (name, opts, sel, { multi = false, toggle = false } = {}) =>
   `<div class="chips" data-name="${name}"${multi ? ' data-multi' : ''}${toggle ? ' data-toggle' : ''}>${opts.map(([v, l]) =>
     `<button type="button" class="chip${(multi ? (sel || []).includes(v) : sel === v) ? ' on' : ''}" data-act="chip" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
@@ -997,14 +999,10 @@ function specialOf(ds) {
   if (ds === easterOf(+ds.slice(0, 4))) return ['egg', 'Domingo de Pascua'];
   return SPECIAL[ds.slice(5)] || null;
 }
-const KIND_RANK = ['race', 'quality', 'long', 'easy', 'cross', 'recovery', 'other'];
-function dayColors(ds, d) {          // un solo color por día, el más importante
+function dayColors(ds, d) {          // un solo color por día: objetivo > gimnasio > correr
   if (d.g.length) return ['var(--goal)'];
-  const live = d.s.filter(s => s.status !== 'skipped').sort((a, b) => KIND_RANK.indexOf(a.kind) - KIND_RANK.indexOf(b.kind));
-  const top = live.find(s => s.kind !== 'other');
-  if (top) return [(KINDS[top.kind] || KINDS.other)[1]];
-  if (d.a.some(a => !a.plan_session_id)) return ['var(--run)'];
-  if (d.w.length || gymScheduled(ds) || live.length) return ['var(--gym)'];
+  if (d.w.length || gymScheduled(ds)) return ['var(--gym)'];
+  if (d.s.some(x => x.status !== 'skipped' && RUN_KINDS.includes(x.kind)) || d.a.some(a => a.type === 'running')) return ['var(--run)'];
   return [];
 }
 function marksFor(d, ds) {
@@ -1273,7 +1271,7 @@ function sheetActivity(a = {}) {
     <div class="row2"><div class="field"><label for="aTime">Tiempo</label><input id="aTime" name="time" type="text" inputmode="numeric" placeholder="50:00" value="${a.duration_sec ? fmtDuration(a.duration_sec) : ''}"></div>
       <div class="field"><label for="aPace">Ritmo (min/km)</label><input id="aPace" name="pace" type="text" inputmode="numeric" placeholder="5:00" value="${a.avg_pace_sec ? fmtPace(a.avg_pace_sec) : ''}"></div></div>
     <div class="field"><label for="aHr">Pulsaciones medias (opcional)</label><input id="aHr" name="hr" type="number" inputmode="numeric" value="${a.avg_hr || ''}"></div>
-    <div class="field"><span class="label">Sensaciones</span>${feelingChips('feeling', a.feeling)}</div>
+    <div class="field"><span class="label">¿Cuánta energía te queda después de entrenar?</span>${feelingChips('feeling', a.feeling)}</div>
     <div class="field"><label for="aNotes">Notas</label><textarea id="aNotes" name="notes">${esc(a.notes || '')}</textarea></div>
     <p class="form-err" role="alert"></p>
     <div class="form-actions"><button class="btn block" data-act="act-save">Guardar</button>
