@@ -314,6 +314,24 @@ body[data-theme=lavanda]{--bg1:#ddd3f6;--bg2:#f7f4ff;--bg3:#e8dcf8}
 .special-line{display:flex;align-items:center;gap:8px}.sp-ic{width:18px;height:18px;color:var(--muted)}.sp-ic svg{width:18px;height:18px}
 .mk.run{width:21px;height:21px}.mk.run.done{background:transparent;color:var(--ink)}
 
+.goal-card{padding:18px;position:relative;overflow:hidden}
+.goal-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--goal)}
+.gc-head{display:flex;align-items:center;gap:12px}
+.gc-ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--goal) 14%,transparent);color:var(--goal)}
+.gc-ic svg{width:24px;height:24px}
+.gc-title{flex:1;min-width:0}.gc-title h3{margin:0}
+.gc-when{display:block;margin-top:3px;font-size:13.5px;color:var(--muted);font-weight:500}
+.gc-count{flex:none;text-align:center;padding:6px 12px;border-radius:14px;background:var(--goal);color:#fff;line-height:1}
+.gc-count b{display:block;font-family:var(--font-display);font-size:26px;font-weight:800;letter-spacing:-.02em}
+.gc-count span{display:block;margin-top:3px;font-size:11.5px;font-weight:600;opacity:.92}
+.gc-notes{font-size:14px;margin:6px 0 0}
+.gc-prog{margin-top:14px}
+.gc-prog-t{display:flex;justify-content:space-between;font-size:14px;margin-bottom:7px}.gc-prog-t span{color:var(--muted);font-weight:600}
+.goal-bar{height:9px}.goal-bar>i{background:var(--goal)}
+.gc-next{margin-top:10px;padding:9px 12px;border-radius:12px;background:rgba(22,26,36,.05);font-size:14px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.gc-next span{color:var(--muted);font-size:12.5px;font-weight:600}
+.ghost-card::before{background:var(--line)}.ghost-card .gc-ic{background:rgba(22,26,36,.07);color:var(--muted)}
+
 /* Entrenador */
 .coach-view{padding-bottom:84px}
 .coach-intro{text-align:center;padding:18px 6px 6px}
@@ -1063,22 +1081,30 @@ function groupByWeek(list) {
   list.forEach(s => { const k = mondayOf(s.date); if (!m.has(k)) m.set(k, []); m.get(k).push(s); });
   return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]));
 }
+const SPORT_IC = { running: 'run', gym: 'gym' };
 function goalCard(g) {
   const t = todayStr(), left = g.target_date ? daysBetween(t, g.target_date) : null, ss = sessionsOf(g.id);
-  const done = ss.filter(s => s.status === 'done').length, open = !!S.open[g.id], ended = g.status === 'active' && left != null && left < 0;
+  const done = ss.filter(s => s.status === 'done').length, ended = g.status === 'active' && left != null && left < 0;
+  const pct = ss.length ? Math.round(done / ss.length * 100) : 0;
+  const next = ss.filter(s => s.status === 'planned' && s.date >= t).sort((a, b) => a.date.localeCompare(b.date))[0];
   const chips = targetChips(g).map(c => `<span class="pill">${esc(c)}</span>`).join('');
-  const when = g.target_date ? `<span class="pill">${esc(dateShort(g.target_date))}${left != null && left >= 0 && g.status === 'active' ? `, faltan ${left} ${left === 1 ? 'día' : 'días'}` : ''}</span>` : '<span class="pill">Sin fecha</span>';
-  const body = '';
+  const ic = SPORT_IC[g.sport] ? MK_ICON[SPORT_IC[g.sport]] : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${EVI.flag}</svg>`;
+  const count = left != null && left >= 0 && g.status === 'active' ? `<div class="gc-count"><b>${left}</b><span>${left === 1 ? 'día' : 'días'}</span></div>` : '';
   const acts = [];
   if (ended) acts.push(`<button class="btn small" data-act="goal-result" data-id="${g.id}">Anotar resultado</button>`);
   if (g.status === 'future') acts.push(`<button class="btn small" data-act="goal-activate" data-id="${g.id}">Activar</button>`);
-  acts.push(`<a class="btn small ghost" href="#plan/${g.id}">Ver semanas (${ss.length})</a>`);
-  if (g.status === 'active' && !ss.length) acts.unshift(`<button class="btn small" data-act="goal-ask-plan" data-id="${g.id}">Pedir el plan al Entrenador</button>`);
+  if (g.status === 'active' && !ss.length) acts.push(`<button class="btn small" data-act="goal-ask-plan" data-id="${g.id}">Pedir el plan al Entrenador</button>`);
+  acts.push(`<a class="btn small ghost" href="#plan/${g.id}">Ver semanas${ss.length ? ' (' + ss.length + ')' : ''}</a>`);
   if (g.status === 'active') acts.push(`<button class="btn small ghost" data-act="sess-new" data-goal="${g.id}">${ICON.plus} Sesión</button>`);
   acts.push(`<button class="btn small ghost" data-act="goal-edit" data-id="${g.id}">Editar</button>`);
-  return `<article class="card goal-card${g.status === 'future' ? ' ghost-card' : ''}"><div class="goal-top"><h3><a href="#plan/${g.id}" style="color:inherit;text-decoration:none">${esc(g.title)}</a></h3>${ss.length && g.status === 'active' ? `<span class="pill good">${done}/${ss.length}</span>` : ''}</div>
-    <div class="goal-meta">${when}${chips}</div>${g.notes ? `<p class="muted" style="font-size:14px;margin-top:6px">${esc(g.notes)}</p>` : ''}
-    <div class="goal-actions">${acts.join('')}</div>${body}</article>`;
+  return `<article class="card goal-card${g.status === 'future' ? ' ghost-card' : ''}">
+    <div class="gc-head"><span class="gc-ic">${ic}</span>
+      <div class="gc-title"><h3><a href="#plan/${g.id}" style="color:inherit;text-decoration:none">${esc(g.title)}</a></h3>
+        <span class="gc-when">${g.target_date ? esc(dateLong(g.target_date)) : 'Sin fecha'}</span></div>${count}</div>
+    ${chips ? `<div class="goal-meta">${chips}</div>` : ''}${g.notes ? `<p class="muted gc-notes">${esc(g.notes)}</p>` : ''}
+    ${ss.length ? `<div class="gc-prog"><div class="gc-prog-t"><b>${done} de ${ss.length} sesiones</b><span>${pct}%</span></div><div class="bar goal-bar"><i style="width:${pct}%"></i></div>
+      ${next ? `<div class="gc-next"><span>Próxima</span><b>${esc(dateWeekdayShort(next.date))}</b>${esc(next.title || (KINDS[next.kind] || KINDS.other)[0])}</div>` : ''}</div>` : ''}
+    <div class="goal-actions">${acts.join('')}</div></article>`;
 }
 function viewPlan() {
   const act = S.goals.filter(g => g.status === 'active').sort((a, b) => (a.target_date || '9999').localeCompare(b.target_date || '9999'));
@@ -1526,7 +1552,9 @@ function coachSystem(ctx) {
   return `Eres el entrenador personal del usuario dentro de su app de entrenamiento. Hablas en español, cercano y claro, sin jerga. Tu trabajo: leer sus datos, analizar su progreso, aconsejar y, cuando te lo pida o encaje, proponer cambios concretos en la app. Sirves para cualquier deporte o meta: gimnasio, carrera, ciclismo, natación, salud general, etc.
 
 REGLAS
-- Usa solo los datos que se te dan; no inventes entrenos ni marcas. Si faltan datos para hacerlo bien, haz como máximo 4 preguntas cortas en un solo mensaje y NO propongas acciones todavía. Si el usuario dice "decide tú", asume valores razonables y dilo.
+- Usa solo los datos que se te dan; no inventes entrenos ni marcas. Si faltan datos para hacerlo bien, pregunta ANTES de proponer (sin acciones en ese mensaje). Pregunta con interés y de forma completa, en una lista numerada corta (hasta 8 preguntas, una línea cada una; en ese mensaje puedes pasar de las 120 palabras). Si el usuario dice "decide tú", asume valores razonables y dilo.
+- Cuando te pida una RUTINA de gimnasio, antes de proponerla pregunta (solo lo que aún no sepas): 1) objetivo principal (ganar músculo, fuerza, perder grasa, salud...), 2) experiencia y tiempo entrenando, 3) días por semana y cuáles, 4) cuánto debe durar cada sesión, 5) material y tipo de gimnasio (máquinas, mancuernas, poleas...), 6) músculos o zonas que quiere priorizar, 7) lesiones, molestias o ejercicios que no quiera hacer, 8) edad, peso y altura (opcional, para ajustar mejor). Termina con "Si prefieres, dime 'decide tú'". Cuando sí propongas, resume en el reply cómo has tenido en cuenta sus respuestas.
+- DURACIÓN de una rutina: si el usuario indica cuánto debe durar la sesión, pon en cada rutina "duration_min" con esos minutos y haz que el cálculo cuadre. La app estima cada rutina así: 5 min de calentamiento + por ejercicio (series × 45 s + (series−1) × descanso + 60 s de cambio de máquina). Referencia: 60 min ≈ 6-8 ejercicios de 3-4 series con 90 s de descanso; 90 min ≈ 9-12 ejercicios de 4 series con 90-120 s. No te quedes corto: la duración pedida manda sobre el número de ejercicios.
 - Cuando el usuario quiere una meta o un plan (carrera, marca, perder peso, etc.), antes de proponer pregunta lo necesario que no sepas: fecha o plazo, nivel actual (qué distancia y ritmo hace ahora), cuántos días a la semana puede entrenar, si hace gimnasio a la vez y si tiene lesiones. Con esas respuestas, propón la meta COMPLETA con su plan semanal en una sola acción create_goal (campo "sessions"), para que al aplicarla el usuario vea cada semana y cada entrenamiento en Planes. Nunca propongas solo la meta vacía.
 - Sé prudente: progresión gradual (no más de ~10% de aumento semanal de carga), semanas de descarga cada 3-4 semanas, descanso suficiente. Si el usuario menciona dolor, lesión o síntomas, recomienda parar y consultar a un profesional sanitario; no diagnostiques.
 - Respuestas breves (máximo ~120 palabras en "reply"). Nada de markdown.
@@ -1547,9 +1575,9 @@ TIPOS DE ACCIÓN
    - kind: easy=suave, long=larga, quality=intensa, race=competición, recovery=descanso activo, cross=otro deporte, other=fuerza u otro.
    - Úsalo para cambiar o ampliar el plan de una meta que YA existe. Para una meta nueva, pon las sesiones dentro del propio create_goal.
 3) Cambiar las rutinas de gimnasio (sustituye todas las actuales; las anteriores se archivan y se pueden recuperar):
-{"type":"gym_routines","title":"resumen corto","routines":[{"name":"Día A: empuje","notes":"...","weekdays":[1,4],"exercises":[{"name":"Press banca","muscle":"pecho","sets":4,"rep_min":6,"rep_max":8,"rest_sec":120,"target_weight_kg":null,"notes":"..."}]}]}
+{"type":"gym_routines","title":"resumen corto","routines":[{"name":"Día A: empuje","notes":"...","weekdays":[1,4],"duration_min":60,"exercises":[{"name":"Press banca","muscle":"pecho","sets":4,"rep_min":6,"rep_max":8,"rest_sec":120,"target_weight_kg":null,"notes":"..."}]}]}
    - Respeta los días de gimnasio por semana de sus ajustes salvo que pida otra cosa. "weekdays" = días de la semana en que toca esa rutina (1 lunes ... 7 domingo).
-   - Usa los nombres de la biblioteca de ejercicios cuando exista el ejercicio. Máximo 7 rutinas y 12 ejercicios por rutina.
+   - Usa los nombres de la biblioteca de ejercicios cuando exista el ejercicio. Máximo 7 rutinas y 14 ejercicios por rutina.
    - Si hay datos de progreso, ajusta pesos objetivo en consecuencia; si no, deja target_weight_kg en null.
 4) Pausa de gimnasio (vacaciones, viaje, lesión, o cualquier periodo en que no podrá ir; quita sus días de gimnasio del calendario sin tocar las rutinas):
 {"type":"gym_break","title":"resumen corto","from":"AAAA-MM-DD","to":"AAAA-MM-DD","reason":"motivo corto o null"}
@@ -1641,14 +1669,14 @@ function cleanAction(a) {
   if (a.type === 'gym_routines') {
     const rs = (Array.isArray(a.routines) ? a.routines : []).slice(0, 7).map((r, i) => {
       if (!r || typeof r !== 'object' || !txt(r.name, 60)) return null;
-      const ex = (Array.isArray(r.exercises) ? r.exercises : []).slice(0, 12).map(e => {
+      const ex = (Array.isArray(r.exercises) ? r.exercises : []).slice(0, 14).map(e => {
         if (!e || typeof e !== 'object' || !txt(e.name, 80)) return null;
         let mn = intIn(e.rep_min, 1, 100), mx = intIn(e.rep_max, 1, 100); if (mn && mx && mn > mx) [mn, mx] = [mx, mn];
         return { name: txt(e.name, 80), muscle: txt(e.muscle, 40) || 'general', sets: intIn(e.sets, 1, 10, 3), rep_min: mn, rep_max: mx || mn, rest_sec: intIn(e.rest_sec, 15, 600, 90), target_weight_kg: numIn(e.target_weight_kg, 0, 500), notes: txt(e.notes, 200) || null };
       }).filter(Boolean);
       if (!ex.length) return null;
       const wd = [...new Set((Array.isArray(r.weekdays) ? r.weekdays : []).map(n => intIn(n, 1, 7)).filter(Boolean))].sort();
-      return { name: txt(r.name, 60), notes: txt(r.notes, 300) || null, weekdays: wd, exercises: ex };
+      return { name: txt(r.name, 60), notes: txt(r.notes, 300) || null, weekdays: wd, exercises: ex, duration_min: intIn(r.duration_min, 15, 240) };
     }).filter(Boolean);
     if (!rs.length) return null;
     return { kind: 'gym_routines', title: txt(a.title, 80) || `${rs.length} rutinas de gimnasio`, payload: { routines: rs } };
@@ -1687,6 +1715,17 @@ function cleanAction(a) {
   return null;
 }
 
+/* ---------- Duración estimada de una rutina ---------- */
+const routineMin = ex => Math.round((300 + ex.reduce((t, e) => t + e.sets * 45 + Math.max(0, e.sets - 1) * (e.rest_sec || 90) + 60, 0)) / 60);
+function durationIssues(actions) {
+  const out = [];
+  for (const raw of actions) {
+    const a = cleanAction(raw); if (!a || a.kind !== 'gym_routines') continue;
+    a.payload.routines.forEach(r => { if (!r.duration_min) return; const est = routineMin(r.exercises); if (Math.abs(est - r.duration_min) > Math.max(6, r.duration_min * .1)) out.push({ name: r.name, want: r.duration_min, est, n: r.exercises.length }); });
+  }
+  return out;
+}
+
 /* ---------- Enviar mensaje ---------- */
 async function coachSend(text) {
   const c = S.coach; text = String(text || '').trim();
@@ -1698,7 +1737,13 @@ async function coachSend(text) {
     const ctx = await coachContext();
     const hist = c.msgs.filter(m => !m.error).slice(-14).map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] }));
     while (hist.length && hist[0].role !== 'user') hist.shift();
-    const { reply, actions } = parseReply(await geminiChat(coachSystem(ctx), hist));
+    let raw1 = await geminiChat(coachSystem(ctx), hist), parsed = parseReply(raw1);
+    for (let k = 0; k < 2; k++) {                 // la IA calcula mal los minutos: el código lo comprueba y la corrige
+      const bad = durationIssues(parsed.actions); if (!bad.length) break;
+      const fix = 'Corrección automática de la app: ' + bad.map(b => `la rutina "${b.name}" con ${b.n} ejercicios sale en unos ${b.est} min y el usuario pidió ${b.want} min`).join('; ') + '. Vuelve a proponer TODAS las rutinas ajustando número de ejercicios, series y descansos para que cada una dure la duración pedida (' + (bad[0].est < bad[0].want ? 'faltan ejercicios o series' : 'sobran ejercicios o series') + '). Mismo formato JSON.';
+      raw1 = await geminiChat(coachSystem(ctx), [...hist, { role: 'model', parts: [{ text: raw1 }] }, { role: 'user', parts: [{ text: fix }] }]); parsed = parseReply(raw1);
+    }
+    const { reply, actions } = parsed;
     const msg = { role: 'model', text: reply || 'Hecho.', ts: Date.now(), props: [] };
     for (const raw of actions) {
       const a = cleanAction(raw); if (!a) continue;
@@ -1890,7 +1935,7 @@ function propBody(pr) {
       <ul class="pb-list">${ss.slice(0, 8).map(s => `<li><b>${esc(dateWeekdayShort(s.date))}</b> ${esc(s.title)}${s.distance_km ? ', ' + fmtNum(s.distance_km, 2) + ' km' : ''}${s.duration_min ? ', ' + s.duration_min + ' min' : ''}</li>`).join('')}${ss.length > 8 ? `<li class="muted">y ${ss.length - 8} más…</li>` : ''}</ul>`;
   }
   if (pr.kind === 'gym_routines') {
-    return `<div class="pb-sub">Sustituye tus rutinas actuales (se archivan, no se pierden)</div>` + (p.routines || []).map(r => `<details class="pb-rt"><summary><b>${esc(r.name)}</b><span>${esc(wdList(r.weekdays) || 'Sin día fijo')}, ${r.exercises.length} ${r.exercises.length === 1 ? 'ejercicio' : 'ejercicios'}</span></summary>
+    return `<div class="pb-sub">Sustituye tus rutinas actuales (se archivan, no se pierden)</div>` + (p.routines || []).map(r => `<details class="pb-rt"><summary><b>${esc(r.name)}</b><span>${esc(wdList(r.weekdays) || 'Sin día fijo')}, ${r.exercises.length} ${r.exercises.length === 1 ? 'ejercicio' : 'ejercicios'}, ≈${routineMin(r.exercises)} min</span></summary>
       <ul class="pb-list">${r.exercises.map(e => `<li>${esc(e.name)} <span class="muted">${e.sets}×${e.rep_min ? (e.rep_max && e.rep_max !== e.rep_min ? e.rep_min + '-' + e.rep_max : e.rep_min) : '?'}${e.target_weight_kg ? ', ' + fmtNum(e.target_weight_kg) + ' kg' : ''}</span></li>`).join('')}</ul></details>`).join('');
   }
   return '';
