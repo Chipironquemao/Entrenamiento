@@ -401,6 +401,19 @@ body[data-theme=lavanda]{--bg1:#ddd3f6;--bg2:#f7f4ff;--bg3:#e8dcf8}
 .cl-main strong{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cl-main span{font-size:13px;color:var(--muted)}
 
+.composer{padding-left:7px}
+.composer .attach{width:42px;height:42px;flex:none;border-radius:50%;background:rgba(22,26,36,.08);color:var(--ink);display:grid;place-items:center}
+.composer .attach:disabled{opacity:.4}.composer .attach svg{width:22px;height:22px}
+.att-pending{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + 62px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),536px);display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
+.att-chip{flex:none;display:flex;align-items:center;gap:8px;max-width:210px;padding:5px 6px 5px 5px;border-radius:16px;background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(22,26,36,.1);font-size:13px}
+.att-chip img{width:34px;height:34px;border-radius:10px;object-fit:cover}
+.att-chip em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.att-chip button{flex:none;width:24px;height:24px;border-radius:50%;background:rgba(22,26,36,.1);font-size:16px;line-height:1;display:grid;place-items:center}
+.att-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.att-row img{width:84px;height:84px;border-radius:12px;object-fit:cover}
+.att-file{padding:5px 9px;border-radius:10px;background:rgba(255,255,255,.25);font-size:13px}
+.pb-kv{display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:600;margin-top:2px}
+
 /* ---------- Pantalla de carga (gorila) ---------- */
 #splash{position:fixed;inset:0;z-index:99999;background:#dce6f8;color:#161a24;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;transition:opacity .28s ease;touch-action:manipulation}
 #splash.out{opacity:0;pointer-events:none}
@@ -2018,7 +2031,7 @@ function sessList(ss) {
 }
 function propBody(pr) {
   const p = pr.payload || {};
-  if (pr.kind === 'log_activity') return `<div class="pb-sub">${esc(ACT_LABEL[p.activity] || 'Actividad')}, ${esc(dateShort(p.date))}</div><div class="pb-kv">${p.distance_km ? `<span>${fmtNum(p.distance_km, 2)} km</span>` : ''}${p.duration_sec ? `<span>${hm(p.duration_sec / 60)}</span>` : ''}${p.distance_km && p.duration_sec ? `<span>${fmtPace(Math.round(p.duration_sec / p.distance_km))} /km</span>` : ''}${p.avg_hr ? `<span>${p.avg_hr} ppm</span>` : ''}</div>${p.notes ? `<p class="pb-note">${esc(p.notes)}</p>` : ''}`;
+  if (pr.kind === 'log_activity') return `<div class="pb-sub">${esc(ACT_LABEL[p.activity] || 'Actividad')}, ${esc(dateShort(p.date))}</div><div class="pb-kv">${p.distance_km ? `<span>${fmtNum(p.distance_km, 2)} km</span>` : ''}${p.duration_sec ? `<span>${fmtDuration(p.duration_sec)}</span>` : ''}${p.distance_km && p.duration_sec ? `<span>${fmtPace(Math.round(p.duration_sec / p.distance_km))} /km</span>` : ''}${p.avg_hr ? `<span>${p.avg_hr} ppm</span>` : ''}</div>${p.notes ? `<p class="pb-note">${esc(p.notes)}</p>` : ''}`;
   if (pr.kind === 'gym_break') return `<div class="pb-sub">Del ${esc(dateShort(p.from))} al ${esc(dateShort(p.to))}${p.reason ? ', ' + esc(p.reason) : ''}</div><p class="pb-note">No te saldrán días de gimnasio en el calendario ni en Inicio durante ese tramo. Tus rutinas no cambian.</p>`;
   if (pr.kind === 'remove_sessions' || pr.kind === 'move_sessions') {
     const ls = safeMatch(p), mv = pr.kind === 'move_sessions';
@@ -2084,7 +2097,7 @@ function viewCoach() {
   else h += `<div class="chat">${c.msgs.map(msgHTML).join('')}${c.busy ? '<div class="bubble model typing"><i></i><i></i><i></i></div>' : ''}</div>
       ${c.busy ? '' : `<div class="chat-chips" aria-label="Ideas para seguir">${COACH_CHIPS.map(([l, t]) => `<button class="chip" data-act="coach-chip" data-text="${esc(t)}">${esc(l)}</button>`).join('')}</div>
       <div class="chat-tools"><button class="btn small ghost" data-act="coach-clear">Borrar este chat</button></div>`}`;
-  h += `</div>${c.files.length ? `<div class="att-pending">${c.files.map((f, i) => `<span class="att-chip">${f.thumb ? `<img src="${f.thumb}" alt="">` : ''}<em>${esc(f.name)}</em><button data-act="coach-unattach" data-i="${i}" aria-label="Quitar">×</button></span>`).join('')}</div>` : ''}<div class="composer"><input type="file" id="coachFile" multiple hidden accept="image/*,application/pdf,text/*,.csv,.json,.gpx,.tcx,.txt,.xml"><button class="attach" data-act="coach-attach" aria-label="Adjuntar foto o archivo"${c.busy ? ' disabled' : ''}>${ICON.clip}</button><textarea id="coachMsg" rows="1" placeholder="Escribe al entrenador…" aria-label="Mensaje">${esc(c.draft)}</textarea>
+  h += `</div>${c.files.length ? `<div class="att-pending">${c.files.map((f, i) => `<span class="att-chip">${f.thumb ? `<img src="${f.thumb}" alt="">` : ''}<em>${esc(f.name)}</em><button data-act="coach-unattach" data-i="${i}" aria-label="Quitar">×</button></span>`).join('')}</div>` : ''}<div class="composer"><input type="file" id="coachFile" multiple hidden accept="image/*,application/pdf,text/*,.csv,.json,.gpx,.tcx,.txt,.xml"><button class="attach" data-act="coach-attach" aria-label="Adjuntar foto o archivo"${c.busy ? ' disabled' : ''}>${ICON.plus}</button><textarea id="coachMsg" rows="1" placeholder="Escribe al entrenador…" aria-label="Mensaje">${esc(c.draft)}</textarea>
       <button class="send" data-act="coach-send" aria-label="Enviar"${c.busy ? ' disabled' : ''}>${ICON.up}</button></div>`;
   return h;
 }
