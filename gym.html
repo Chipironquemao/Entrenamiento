@@ -1250,9 +1250,9 @@ async function pushSchedule(endMs, text) {
     const { data } = await sb.auth.getSession(); const tk = data && data.session && data.session.access_token;
     const res = await fetch(`${BAKED.url}/functions/v1/${encodeURIComponent(pushFn())}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk, apikey: BAKED.key },
       body: JSON.stringify({ id, at: endMs, sub: pushSub(), title: (text && text.title) || 'Descanso terminado', body: (text && text.body) || 'Toca la siguiente serie' }) });
-    if (!res.ok) throw new Error('función ' + res.status);
+    if (!res.ok) { let t = ''; try { t = (await res.text()).slice(0, 120); } catch (e) { } throw new Error('la función respondió ' + res.status + (res.status === 404 ? ' (no existe una función con ese nombre)' : res.status === 401 ? ' (sin permiso: desactiva Verify JWT)' : '') + (t ? ': ' + t : '')); }
     return true;
-  } catch (e) { console.warn('aviso', e); G.pushId = null; return false; }
+  } catch (e) { console.warn('aviso', e); G.pushId = null; G.pushErr = (e && (e.message || e.details)) || String(e); return false; }
 }
 function nextLabel(ei, si) {
   const ex = G.w.exs[ei]; if (!ex) return '';
@@ -1274,7 +1274,7 @@ ACT['push-off'] = async () => {
 ACT['push-test'] = async el => {
   toast('Bloquea el móvil. En unos 10 segundos debería llegarte el aviso.');
   const ok = await pushSchedule(Date.now() + 10000, { title: 'Mi gym', body: 'Los avisos funcionan' });
-  if (!ok) toast('No se pudo enviar. Revisa que la función "' + pushFn() + '" esté creada y el SQL 05 ejecutado.', 'error');
+  if (!ok) toast('No se pudo enviar: ' + (G.pushErr || 'error desconocido'), 'error');
 };
 ACT['push-fn-save'] = () => { const v = ($('#pushFn').value || '').trim(); lsSet('gym.pushfn', v || 'descanso'); toast('Guardado'); };
 function pushBlock() {
