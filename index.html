@@ -807,7 +807,14 @@ async function loadAll() {
   ]);
   Object.assign(S, { goals, sessions, acts, sleep, workouts, routines, breaks });
   S.settings = { theme: 'niebla', weekly_gym_target: 3, weekly_km_target: null, display_name: '', ...(settings || {}) };
-  applyTheme(S.settings.theme);
+  applyTheme(S.settings.theme); geminiRestore();
+}
+/* La clave de Gemini también se guarda en tu cuenta, para que no se pierda al reinstalar el icono */
+async function geminiBackup() { try { await saveSettings({ gemini: lsGet('mi.gemini') || null }); } catch (e) { console.warn('gemini backup', e); } }
+function geminiRestore() {
+  const g = S.settings && S.settings.gemini, cur = lsGet('mi.gemini');
+  if (g && g.key && !(cur && cur.key)) lsSet('mi.gemini', g);
+  else if (cur && cur.key && !(g && g.key)) geminiBackup();          // primera vez: sube la que ya tenías en este móvil
 }
 async function reload() { await loadAll(); render(); }
 function applyTheme(name) {
@@ -1293,10 +1300,11 @@ ACT['gemini-test'] = el => withBusy(el, async () => {
   const prev = (lsGet('mi.gemini') || {}).model, pick = names.includes(prev) ? prev : names[0];
   const sel = $('#gModel'); sel.innerHTML = names.map(n => `<option value="${esc(n)}"${n === pick ? ' selected' : ''}>${esc(n)}</option>`).join('') || '<option value="">Sin modelos disponibles</option>';
   lsSet('mi.gemini', { key, model: pick || '', models: names.filter(n => good(n) || (/flash/i.test(n) && !/preview|exp|image|tts|live|audio/i.test(n))).slice(0, 5) });
+  geminiBackup();
   st.className = 'muted'; st.textContent = names.length ? `Conectado. ${names.length} modelos disponibles; usaremos ${pick}.` : 'La clave funciona, pero no hay modelos de texto disponibles.';
 }, 'Probando…');
 document.addEventListener('change', e => {
-  if (e.target && e.target.id === 'gModel') { const g = lsGet('mi.gemini') || {}; g.model = e.target.value; lsSet('mi.gemini', g); }
+  if (e.target && e.target.id === 'gModel') { const g = lsGet('mi.gemini') || {}; g.model = e.target.value; lsSet('mi.gemini', g); geminiBackup(); }
 });
 
 /* ---------- FORMULARIOS ---------- */
