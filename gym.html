@@ -97,6 +97,8 @@ input::placeholder,textarea::placeholder{color:var(--faint)}
 
 .chip.feel{flex-direction:column;gap:5px;min-height:62px;padding:8px 10px;min-width:92px}.chip.feel .fl{font-size:12px;font-weight:600;line-height:1}
 
+.banner.bk{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.bk-btns{display:flex;gap:8px}
+
 /* ===== App de gimnasio: amarillo, claro u oscuro, números grandes ===== */
 :root{
   --font-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
@@ -289,6 +291,9 @@ input::placeholder,textarea::placeholder{color:var(--faint)}
 
 .sr .cell:focus,.sr .cell:focus-visible,input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(var(--accent-rgb),.5)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.chart .ring{fill:none;stroke:var(--accent);stroke-width:1.6;opacity:.6}
+.seg.pmode{margin:0 0 10px}.pr-ic{color:var(--accent);display:grid;place-items:center}.pr-ic svg{width:20px;height:20px}
 
 </style>
 </head>
@@ -565,7 +570,17 @@ async function exportEverything() {
   const custom = await db.all('exercises', q => q.not('user_id', 'is', null).order('created_at'));
   out.tables.exercises_custom = custom;
   downloadJSON('mi-entrenamiento-copia-' + todayStr() + '.json', out);
+  lsSet('backup.last', Date.now());
 }
+/* Recordatorio mensual de copia de seguridad (compartido por las dos apps) */
+function backupDue() {
+  const now = Date.now(); let seen = lsGet('backup.seen'); if (!seen) { lsSet('backup.seen', now); seen = now; }
+  const last = lsGet('backup.last') || seen;
+  return now - last > 30 * 864e5 && now > (lsGet('backup.snooze') || 0);
+}
+const backupBanner = () => backupDue() ? `<div class="banner bk"><span>Hace más de un mes que no descargas una copia de tus datos.</span><div class="bk-btns"><button class="btn small" data-act="bk-export">Descargar</button><button class="btn small ghost" data-act="bk-later">Luego</button></div></div>` : '';
+ACT['bk-later'] = () => { lsSet('backup.snooze', Date.now() + 7 * 864e5); render(); };
+ACT['bk-export'] = el => withBusy(el, async () => { await exportEverything(); toast('Copia descargada'); render(); }, 'Preparando…');
 
 /* ---------- Arranque: configuración, sesión y pantallas de acceso ---------- */
 function gateScreen(appName, tagline, bodyHTML) {
@@ -757,9 +772,19 @@ function route() {
 
 /* ---------- ENTRENAR (inicio) ---------- */
 const wdChips = days => `<span class="wds">${[1, 2, 3, 4, 5, 6, 7].map(d => `<i class="${(days || []).includes(d) ? 'on' : ''}">${WEEKDAYS_SHORT[d - 1]}</i>`).join('')}</span>`;
+function untouchedHTML() {
+  const t = todayStr(); if ((lsGet('gnudge') || '') === t) return '';
+  const ids = [...new Set(G.rex.map(x => x.exercise_id))], old = [];
+  ids.forEach(id => { const h = G.histByEx.get(id); if (!h || !h.length || !G.libById.has(id)) return; const d = daysBetween(h[0].date, t); if (d >= 10) old.push({ n: exName(id), d }); });
+  if (!old.length) return '';
+  old.sort((a, b) => b.d - a.d); const o = old[0];
+  return `<div class="banner"><span>Hace ${o.d} días que no haces ${esc(o.n)}${old.length > 1 ? ` (y ${old.length - 1} más)` : ''}.</span><button class="btn small ghost" data-act="gnudge-off">Vale</button></div>`;
+}
+ACT['gnudge-off'] = () => { lsSet('gnudge', todayStr()); render(); };
 function viewHome() {
   const t = todayStr(), wd = isoWeekday(t), box = getBox();
   let h = pageTop('Entrenar', dateLong(t));
+  h += backupBanner() + untouchedHTML();
   if (G.stale) h += `<div class="banner">Sin conexión: se muestran los últimos datos guardados.</div>`;
   if (box.length) h += `<div class="banner"><span>${box.length === 1 ? '1 entreno pendiente' : box.length + ' entrenos pendientes'} de enviar${G.syncErr ? ': ' + esc(G.syncErr) : ''}</span><button class="btn small" data-act="sync-retry">Enviar</button></div>`;
   if (G.w) h += `<section class="live card"><h3>${esc(G.w.name)}</h3><p>Entrenamiento en curso desde las ${new Date(G.w.startedAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</p><a class="btn block" href="#w">Continuar</a></section>`;
@@ -1105,19 +1130,19 @@ ACT['hist-del'] = async el => {
 };
 
 /* ---------- PROGRESO ---------- */
-function svgLine(pts) {
+function svgLine(pts, fmt = kgTxt, unit = ' kg') {
   const W = 320, H = 150, L = 34, R = 12, T = 14, B = 24;
   const ys = pts.map(p => p.y); let lo = Math.min(...ys), hi = Math.max(...ys); if (lo === hi) { lo -= 1; hi += 1; }
   const pad = (hi - lo) * .12; lo -= pad; hi += pad;
   const X = i => L + (pts.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (pts.length - 1)), Y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
   const path = pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p.y).toFixed(1)).join(' ');
-  const last = pts[pts.length - 1];
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución del peso máximo: de ${kgTxt(pts[0].y)} a ${kgTxt(last.y)} kg">
+  const last = pts[pts.length - 1]; let mx = -Infinity; const pr = pts.map((p, i) => { const r = i > 0 && p.y > mx; mx = Math.max(mx, p.y); return r; });
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución del peso máximo: de ${fmt(pts[0].y)} a ${fmt(last.y)}${unit}">
     <line class="grid" x1="${L}" x2="${W - R}" y1="${Y(hi - pad).toFixed(1)}" y2="${Y(hi - pad).toFixed(1)}"/><line class="grid" x1="${L}" x2="${W - R}" y1="${Y(lo + pad).toFixed(1)}" y2="${Y(lo + pad).toFixed(1)}"/>
-    <text x="${L - 5}" y="${(Y(hi - pad) + 3).toFixed(1)}" text-anchor="end">${kgTxt(hi - pad)}</text><text x="${L - 5}" y="${(Y(lo + pad) + 3).toFixed(1)}" text-anchor="end">${kgTxt(lo + pad)}</text>
-    <path class="ln" d="${path}"/>${pts.map((p, i) => `<circle class="dot${i === pts.length - 1 ? ' last' : ''}" cx="${X(i).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${i === pts.length - 1 ? 4.5 : 3}"/>`).join('')}
+    <text x="${L - 5}" y="${(Y(hi - pad) + 3).toFixed(1)}" text-anchor="end">${fmt(hi - pad)}</text><text x="${L - 5}" y="${(Y(lo + pad) + 3).toFixed(1)}" text-anchor="end">${fmt(lo + pad)}</text>
+    <path class="ln" d="${path}"/>${pts.map((p, i) => `${pr[i] ? `<circle class="ring" cx="${X(i).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="7.5"/>` : ''}<circle class="dot${i === pts.length - 1 ? ' last' : ''}" cx="${X(i).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${i === pts.length - 1 ? 4.5 : 3}"/>`).join('')}
     <text x="${L}" y="${H - 6}" text-anchor="start">${esc(dateShort(pts[0].d))}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${esc(dateShort(last.d))}</text>
-    <text class="big" x="${(X(pts.length - 1) - 6).toFixed(1)}" y="${(Y(last.y) - 9).toFixed(1)}" text-anchor="end">${kgTxt(last.y)} kg</text></svg>`;
+    <text class="big" x="${(X(pts.length - 1) - 6).toFixed(1)}" y="${(Y(last.y) - 9).toFixed(1)}" text-anchor="end">${fmt(last.y)}${unit}</text></svg>`;
 }
 function svgBars(vals, target) {
   const W = 320, H = 130, L = 22, B = 22, T = 14, n = vals.length, bw = (W - L - 8) / n, max = Math.max(target || 0, ...vals.map(v => v.n), 1), Y = v => T + (H - T - B) * (1 - v / max);
@@ -1132,17 +1157,33 @@ function viewProgress() {
   if (!G.workouts.length) return h + `<div class="card empty">Cuando guardes tus primeros entrenos verás aquí tu evolución.</div>`;
   h += `<div class="stats"><div class="stat"><div class="v">${l28.length}</div><div class="k">Entrenos en 4 semanas</div></div><div class="stat"><div class="v">${fmtNum(vol28 / 1000, 1)}</div><div class="k">Toneladas movidas</div></div><div class="stat"><div class="v">${fmtNum(l28.length / 4, 1)}</div><div class="k">Por semana</div></div></div>
     <h2 class="section-title">Entrenos por semana</h2><div class="card">${svgBars(weeks, target)}<p class="hint" style="margin:6px 0 0">La línea verde es tu meta de ${target} días.</p></div>
+    ${recordsHTML()}
     <h2 class="section-title">Por ejercicio</h2>`;
   const exs = [...G.histByEx.keys()].filter(id => G.libById.has(id)).sort((a, b) => exName(a).localeCompare(exName(b), 'es'));
   if (!G.pex || !G.histByEx.has(G.pex)) G.pex = exs.sort((a, b) => G.histByEx.get(b).length - G.histByEx.get(a).length)[0];
   exs.sort((a, b) => exName(a).localeCompare(exName(b), 'es'));
-  const hist = [...(G.histByEx.get(G.pex) || [])].reverse(), pts = hist.map(x => { const b = topSet(x.sets); return b ? { d: x.date, y: Number(b.weight_kg) } : null; }).filter(Boolean);
+  const PM = { peso: ['Peso', s => Number(s.weight_kg)], rm: ['1RM estimado', e1rm], reps: ['Repeticiones', s => Number(s.reps || 0)] }; if (!PM[G.pmode]) G.pmode = 'peso';
+  const hist = [...(G.histByEx.get(G.pex) || [])].reverse(), pts = hist.map(x => { const b = topSet(x.sets); return b ? { d: x.date, y: PM[G.pmode][1](b) } : null; }).filter(Boolean);
   h += `<div class="field sel"><label for="pexSel" class="label">Ejercicio</label><select id="pexSel">${exs.map(id => `<option value="${id}"${id === G.pex ? ' selected' : ''}>${esc(exName(id))}</option>`).join('')}</select></div>`;
-  h += `<div class="card">${pts.length ? svgLine(pts) : '<p class="muted">Este ejercicio no tiene series con peso todavía.</p>'}</div>`;
-  const rec = pts.length ? Math.max(...pts.map(p => p.y)) : null, best1 = hist.flatMap(x => x.sets.filter(s => s.kind !== 'warmup' && s.weight_kg != null)).reduce((m, s) => Math.max(m, e1rm(s)), 0);
+  h += `<div class="seg pmode">${Object.entries(PM).map(([k, v]) => `<button data-act="pmode" data-v="${k}" class="${G.pmode === k ? 'on' : ''}">${v[0]}</button>`).join('')}</div>`;
+  h += `<div class="card">${pts.length ? svgLine(pts, G.pmode === 'reps' ? v => String(Math.round(v)) : G.pmode === 'rm' ? v => fmtNum(v, 1) : kgTxt, G.pmode === 'reps' ? ' reps' : ' kg') + '<p class="hint" style="margin:6px 0 0">Los puntos con anillo son récords.</p>' : '<p class="muted">Este ejercicio no tiene series con peso todavía.</p>'}</div>`;
+  const rec = pts.length ? Math.max(...hist.map(x => { const b = topSet(x.sets); return b ? Number(b.weight_kg) : 0; })) : null, best1 = hist.flatMap(x => x.sets.filter(s => s.kind !== 'warmup' && s.weight_kg != null)).reduce((m, s) => Math.max(m, e1rm(s)), 0);
   if (pts.length) h += `<div class="stats" style="margin-top:12px"><div class="stat"><div class="v">${kgTxt(rec)}</div><div class="k">Mejor peso (kg)</div></div><div class="stat"><div class="v">${fmtNum(best1, 0)}</div><div class="k">1RM estimado</div></div><div class="stat"><div class="v">${hist.length}</div><div class="k">Sesiones</div></div></div>`;
   h += `<h2 class="section-title">Últimas sesiones</h2><div class="rows">${[...hist].reverse().slice(0, 6).map(x => `<div class="row"><div class="main"><strong>${esc(dateWeekdayShort(x.date))}</strong><span>${esc(x.sets.map(setTxt).join(', '))}</span></div></div>`).join('')}</div>`;
   return h;
+}
+ACT.pmode = el => { G.pmode = el.dataset.v; render(); };
+function recordList() {
+  const out = [];
+  G.histByEx.forEach((arr, id) => {
+    if (!G.libById.has(id)) return; let mx = 0, first = true;
+    [...arr].reverse().forEach(x => { const b = topSet(x.sets), w = b ? Number(b.weight_kg) : 0; if (!w) return; if (!first && w > mx) out.push({ ex: exName(id), kg: w, prev: mx, date: x.date }); mx = Math.max(mx, w); first = false; });
+  });
+  return out.sort((a, b) => b.date.localeCompare(a.date));
+}
+function recordsHTML() {
+  const l = recordList().slice(0, 5); if (!l.length) return '';
+  return `<h2 class="section-title">Récords recientes</h2><div class="rows">${l.map(r => `<div class="row"><div class="main"><strong>${esc(r.ex)}: ${kgTxt(r.kg)} kg</strong><span>${esc(dateWeekdayShort(r.date))}, antes ${kgTxt(r.prev)} kg</span></div><span class="pr-ic">${ICON.sparkle}</span></div>`).join('')}</div>`;
 }
 document.addEventListener('change', e => { if (e.target.id === 'pexSel') { G.pex = e.target.value; render(); } });
 
