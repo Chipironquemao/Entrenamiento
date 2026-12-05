@@ -414,15 +414,6 @@ body[data-theme=lavanda]{--bg1:#ddd3f6;--bg2:#f7f4ff;--bg3:#e8dcf8}
 .att-file{padding:5px 9px;border-radius:10px;background:rgba(255,255,255,.25);font-size:13px}
 .pb-kv{display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:600;margin-top:2px}
 
-/* ---------- Pantalla de carga (gorila) ---------- */
-#splash{position:fixed;inset:0;z-index:99999;background:#dce6f8;color:#161a24;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;transition:opacity .28s ease;touch-action:manipulation}
-#splash.out{opacity:0;pointer-events:none}
-#splash svg{width:min(62vw,250px);height:auto;overflow:visible}
-#splash .sp-bar{width:min(64vw,260px);height:12px;border-radius:99px;background:rgba(22,26,36,.12);overflow:hidden}
-#splash .sp-bar>i{display:block;height:100%;width:0;border-radius:99px;background:#161a24}
-#splash .sp-pct{font:700 15px/1 var(--font-display,system-ui);letter-spacing:.02em;font-variant-numeric:tabular-nums}
-#splash .sp-q{max-width:270px;text-align:center;font:600 15.5px/1.35 var(--font-display,system-ui);color:#3a4256;min-height:42px}
-
 </style>
 </head>
 <body>
@@ -2186,67 +2177,6 @@ function sleepPerfHTML() {
   } else lines.push(`<span class="sp-n">Gimnasio: ${need(MIN, fg.length, fb.length)}</span>`);
   return `<section class="card sp-card"><h2>Sueño y rendimiento</h2>${lines.map(l => `<p>${l}</p>`).join('')}<p class="sp-n">Son tendencias con tus propios datos, no una prueba: cuantos más entrenos, más fiables.</p></section>`;
 }
-
-/* ---------- Pantalla de carga: un gorila levanta un plátano que se va madurando ---------- */
-(function () {
-  const forced = /[?&]splash=1/.test(location.search);
-  let seen = false; try { seen = !!sessionStorage.getItem('splash.seen'); } catch (e) { }
-  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!forced && (seen || still || navigator.webdriver)) return;          // solo al abrir la app de cero
-  try { sessionStorage.setItem('splash.seen', '1'); } catch (e) { }
-  const QUOTES = ['Hoy pesa más, mañana pesará menos.', 'Un 10K empieza con el primer kilómetro.', 'La constancia le gana al talento.', 'Cada serie cuenta.', 'Descansa, repite, mejora.', 'Lo difícil era abrir la app. Ya está.', 'Fuerte como un gorila, flexible como un plátano.', 'Tu yo de dentro de un año te lo agradecerá.', 'No tiene que ser perfecto, tiene que ser hoy.'];
-  const el = document.createElement('div'); el.id = 'splash';
-  const K = '#14161b';
-  el.innerHTML = `<svg viewBox="0 0 200 230" aria-hidden="true">
-    <ellipse cx="100" cy="212" rx="70" ry="6" fill="rgba(22,26,36,.14)"/>
-    <path id="gLegL" fill="none" stroke="${K}" stroke-width="22" stroke-linecap="round"/><path id="gLegR" fill="none" stroke="${K}" stroke-width="22" stroke-linecap="round"/>
-    <ellipse id="gFootL" rx="17" ry="8" fill="${K}"/><ellipse id="gFootR" rx="17" ry="8" fill="${K}"/>
-    <ellipse id="gBody" cx="100" rx="42" ry="44" fill="${K}"/><ellipse id="gChest" cx="100" rx="24" ry="26" fill="#262932"/>
-    <path id="gArmL" fill="none" stroke="${K}" stroke-width="18" stroke-linecap="round"/><path id="gArmR" fill="none" stroke="${K}" stroke-width="18" stroke-linecap="round"/>
-    <g id="gHead"><circle r="25" fill="${K}"/><ellipse cx="0" cy="7" rx="14" ry="11" fill="#3a3d48"/>
-      <circle cx="-8" cy="-3" r="3.2" fill="#fff"/><circle cx="8" cy="-3" r="3.2" fill="#fff"/><circle id="gPupL" cx="-8" cy="-3" r="1.5" fill="${K}"/><circle id="gPupR" cx="8" cy="-3" r="1.5" fill="${K}"/>
-      <path d="M-13 -9l9 3M13 -9l-9 3" stroke="${K}" stroke-width="3" stroke-linecap="round"/><path id="gMouth" d="M-5 13q5 3 10 0" stroke="${K}" stroke-width="2" fill="none" stroke-linecap="round"/></g>
-    <circle id="gHandL" r="10" fill="${K}"/><circle id="gHandR" r="10" fill="${K}"/>
-    <g id="gBan"><path d="M-46 -2Q0 26 46 -2" fill="none" stroke="#ffd93d" stroke-width="15" stroke-linecap="round" id="gBanB"/>
-      <path d="M-46 -2Q0 26 46 -2" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-linecap="round" transform="translate(0,-3)"/>
-      <circle cx="-48" cy="-3" r="4" fill="#5b4a1c"/><circle cx="48" cy="-3" r="4" fill="#5b4a1c"/><g id="gSpots"></g></g></svg>
-    <div class="sp-bar"><i id="spFill"></i></div><div class="sp-pct" id="spPct">0%</div><div class="sp-q">${QUOTES[Math.floor(Math.random() * QUOTES.length)]}</div>`;
-  document.body.appendChild(el);
-  const $ = id => el.querySelector('#' + id), set = (id, o) => { const n = $(id); for (const k in o) n.setAttribute(k, o[k]); };
-  const SP = [[-30, 6, 2.4, .08], [-14, 13, 3, .2], [4, 14, 2.2, .3], [20, 11, 3.2, .42], [34, 5, 2.4, .55], [-38, 2, 2, .62], [10, 17, 2.6, .72], [26, 14, 1.8, .82], [-22, 15, 2, .9]];
-  $('gSpots').innerHTML = SP.map(s => `<circle cx="${s[0]}" cy="${s[1]}" r="${s[2]}" fill="#4a3210" opacity="0"/>`).join('') +
-    '<ellipse cx="-12" cy="14" rx="15" ry="5" fill="#8a5a1a" opacity="0" id="gBl1"/><ellipse cx="22" cy="10" rx="13" ry="4.5" fill="#8a5a1a" opacity="0" id="gBl2"/>';
-  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, lerp = (a, b, t) => a + (b - a) * t;
-  const mix = (a, b, t) => a.map((v, i) => Math.round(lerp(v, b[i], t)));
-  function pose(p) {
-    const e = ease(p), s = 1 - e, bodyY = 122 + 24 * s, headY = 72 + 30 * s, handY = lerp(196, 22, e), strain = Math.sin(p * Math.PI);
-    set('gBody', { cy: bodyY }); set('gChest', { cy: bodyY + 4 }); $('gHead').setAttribute('transform', `translate(100 ${headY + strain * 2})`);
-    for (const [side, sg] of [['L', -1], ['R', 1]]) {
-      const hx = 100 + sg * 36, sx = 100 + sg * 38, sy = bodyY - 26, hipY = bodyY + 34, fx = 100 + sg * 36 + sg * 4;
-      set('gLeg' + side, { d: `M${100 + sg * 20} ${hipY} Q${100 + sg * (40 + 26 * s)} ${hipY + 22} ${fx} 200` });
-      set('gFoot' + side, { cx: fx + sg * 4, cy: 202 }); set('gHand' + side, { cx: hx, cy: handY });
-      set('gArm' + side, { d: `M${sx} ${sy} Q${100 + sg * (70 + 6 * strain)} ${(sy + handY) / 2 + 6} ${hx} ${handY}` });
-    }
-    $('gBan').setAttribute('transform', `translate(100 ${handY - 8})`);
-    const c = mix([255, 217, 61], [226, 184, 66], Math.min(1, p * 1.1)); set('gBanB', { stroke: `rgb(${c})` });
-    $('gSpots').querySelectorAll('circle').forEach((n, i) => n.setAttribute('opacity', Math.max(0, Math.min(.85, (p - SP[i][3]) * 6))));
-    set('gBl1', { opacity: Math.max(0, Math.min(.4, (p - .35) * 1.1)) }); set('gBl2', { opacity: Math.max(0, Math.min(.35, (p - .6) * 1.2)) });
-    set('gMouth', { d: strain > .5 ? 'M-6 13q6 -3 12 0' : 'M-5 13q5 3 10 0' });
-    const f = $('spFill'); f.style.width = Math.round(p * 100) + '%'; $('spPct').textContent = Math.round(p * 100) + '%';
-  }
-  pose(0);
-  const t0 = performance.now(), TARGET = 1300, MAXW = 4500; let done = false, p = 0;
-  const finish = () => { if (done) return; done = true; pose(1); setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); }, 180); };
-  el.addEventListener('click', finish);
-  (function frame(now) {
-    if (done) return;
-    const el_ = now - t0, ready = window.__appReady;
-    p = Math.min(el_ / TARGET, ready ? 1 : .92);      // si faltan datos, espera al 92 % y remata en cuanto lleguen
-    pose(p);
-    if ((p >= 1 && ready) || el_ > MAXW) return finish();
-    requestAnimationFrame(frame);
-  })(t0);
-})();
 
 /* ---------- Arranque ---------- */
 document.body.dataset.theme = lsGet('mi.theme') || 'niebla';
