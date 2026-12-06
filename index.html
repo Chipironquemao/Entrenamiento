@@ -2199,23 +2199,24 @@ function sleepPerfHTML() {
   const SHEET = 'gorila.webp', N = 84, COLS = 12, ROWS = 7, T1 = 5200, PAUSE = 1500, T2 = 1300, MAXW = 14000;   // 0→92 %, pausa en el 92 %, 92→100 % (≈8 s)
   const QUOTES = ['Hoy pesa más, mañana pesará menos.', 'Un 10K empieza con el primer kilómetro.', 'La constancia le gana al talento.', 'Cada serie cuenta.', 'Descansa, repite, mejora.', 'Lo difícil era abrir la app. Ya está.', 'Fuerte como un gorila, flexible como un plátano.', 'Tu yo de dentro de un año te lo agradecerá.', 'No tiene que ser perfecto, tiene que ser hoy.'];
   const el = document.createElement('div'); el.id = 'splash';
-  el.innerHTML = `<div class="sp-stage"><div class="sp-shadow"></div><div class="sp-g" id="spG"></div></div>
+  el.innerHTML = `<div class="sp-stage"><div class="sp-shadow"></div><div class="sp-g" id="spG"></div><div class="sp-g" id="spG2"></div></div>
     <div class="sp-bar"><i id="spFill"></i></div><div class="sp-pct" id="spPct">0%</div><div class="sp-q">${QUOTES[Math.floor(Math.random() * QUOTES.length)]}</div>`;
   document.body.appendChild(el);
-  const g = el.querySelector('#spG'), fill = el.querySelector('#spFill'), pct = el.querySelector('#spPct');
+  const g = el.querySelector('#spG'), g2 = el.querySelector('#spG2'), fill = el.querySelector('#spFill'), pct = el.querySelector('#spPct');
   let done = false, started = false, t0 = 0;
   const remove = () => { el.classList.add('out'); setTimeout(() => el.remove(), 320); };
   const finish = () => { if (done) return; done = true; pose(1); setTimeout(remove, 350); };
-  function pose(p) {
-    const f = Math.min(N - 1, Math.round(p * (N - 1))), c = f % COLS, r = Math.floor(f / COLS);
-    g.style.backgroundPosition = `${c / (COLS - 1) * 100}% ${r / (ROWS - 1) * 100}%`;
+  const place = (n, f) => { const c = f % COLS, r = Math.floor(f / COLS); n.style.backgroundPosition = `${c / (COLS - 1) * 100}% ${r / (ROWS - 1) * 100}%`; };
+  function pose(p) {                                   // mezcla dos fotogramas vecinos para que el movimiento sea fluido
+    const x = Math.min(N - 1, p * (N - 1)), f = Math.floor(x), fr = x - f;
+    place(g, f); place(g2, Math.min(N - 1, f + 1)); g2.style.opacity = fr.toFixed(3);
     const v = Math.round(p * 100); fill.style.width = v + '%'; pct.textContent = v + '%';
   }
   el.addEventListener('click', finish);
   const img = new Image();
   img.onerror = remove;                                      // si falta gorila.webp, no se bloquea la app
   img.onload = () => {
-    g.style.backgroundImage = `url(${SHEET})`; g.style.backgroundSize = `${COLS * 100}% ${ROWS * 100}%`; pose(0);
+    for (const n of [g, g2]) { n.style.backgroundImage = `url(${SHEET})`; n.style.backgroundSize = `${COLS * 100}% ${ROWS * 100}%`; } pose(0);
     started = true; t0 = performance.now(); requestAnimationFrame(frame);
   };
   img.src = SHEET;
