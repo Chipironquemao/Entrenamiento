@@ -2196,7 +2196,7 @@ function sleepPerfHTML() {
   const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!forced && (seen || still || navigator.webdriver)) return;          // solo al abrir la app de cero
   try { sessionStorage.setItem('splash.seen', '1'); } catch (e) { }
-  const SHEET = 'gorila.webp', N = 84, COLS = 12, ROWS = 7, TARGET = 6000, MAXW = 10000;
+  const SHEET = 'gorila.webp', N = 84, COLS = 12, ROWS = 7, T1 = 5200, PAUSE = 1500, T2 = 1300, MAXW = 14000;   // 0→92 %, pausa en el 92 %, 92→100 % (≈8 s)
   const QUOTES = ['Hoy pesa más, mañana pesará menos.', 'Un 10K empieza con el primer kilómetro.', 'La constancia le gana al talento.', 'Cada serie cuenta.', 'Descansa, repite, mejora.', 'Lo difícil era abrir la app. Ya está.', 'Fuerte como un gorila, flexible como un plátano.', 'Tu yo de dentro de un año te lo agradecerá.', 'No tiene que ser perfecto, tiene que ser hoy.'];
   const el = document.createElement('div'); el.id = 'splash';
   el.innerHTML = `<div class="sp-stage"><div class="sp-shadow"></div><div class="sp-g" id="spG"></div></div>
@@ -2222,9 +2222,13 @@ function sleepPerfHTML() {
   const tStart = performance.now();
   function frame(now) {
     if (done) return;
-    const ready = window.__appReady, p = Math.min((now - t0) / TARGET, ready ? 1 : .92);   // si faltan datos, espera al 92 %
+    const t = now - t0, ready = window.__appReady;
+    let p;
+    if (t < T1) p = .92 * t / T1;                                   // sube hasta el 92 %
+    else if (t < T1 + PAUSE || !ready) p = .92;                     // pausa en el 92 % (y si faltan datos, espera aquí)
+    else p = Math.min(1, .92 + .08 * (t - T1 - PAUSE) / T2);        // remata
     pose(p);
-    if ((p >= 1 && ready) || now - tStart > MAXW) return finish();
+    if (p >= 1 || now - tStart > MAXW) return finish();
     requestAnimationFrame(frame);
   }
   setTimeout(() => { if (!started) remove(); }, MAXW);
