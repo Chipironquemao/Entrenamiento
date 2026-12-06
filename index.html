@@ -417,7 +417,7 @@ body[data-theme=lavanda]{--bg1:#ddd3f6;--bg2:#f7f4ff;--bg3:#e8dcf8}
 /* ---------- Pantalla de carga (gorila) ---------- */
 #splash{position:fixed;inset:0;z-index:99999;background:#dce6f8;color:#161a24;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;transition:opacity .28s ease;touch-action:manipulation}
 #splash.out{opacity:0;pointer-events:none}
-#splash .sp-stage{position:relative;width:min(52vw,205px);aspect-ratio:300/428;margin-bottom:4px}
+#splash .sp-stage{position:relative;width:min(52vw,205px);aspect-ratio:270/385;margin-bottom:4px}
 #splash .sp-g{position:absolute;inset:0;background-repeat:no-repeat}
 #splash .sp-shadow{position:absolute;left:12%;right:12%;bottom:-1%;height:3.5%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(22,26,36,.22),rgba(22,26,36,0) 70%)}
 #splash .sp-bar{width:min(64vw,260px);height:12px;border-radius:99px;background:rgba(22,26,36,.12);overflow:hidden}
@@ -2196,7 +2196,7 @@ function sleepPerfHTML() {
   const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!forced && (seen || still || navigator.webdriver)) return;          // solo al abrir la app de cero
   try { sessionStorage.setItem('splash.seen', '1'); } catch (e) { }
-  const SHEET = 'gorila.webp', N = 54, COLS = 9, ROWS = 6, TARGET = 3000, MAXW = 6500;
+  const SHEET = 'gorila.webp', N = 84, COLS = 12, ROWS = 7, TARGET = 6000, MAXW = 10000;
   const QUOTES = ['Hoy pesa más, mañana pesará menos.', 'Un 10K empieza con el primer kilómetro.', 'La constancia le gana al talento.', 'Cada serie cuenta.', 'Descansa, repite, mejora.', 'Lo difícil era abrir la app. Ya está.', 'Fuerte como un gorila, flexible como un plátano.', 'Tu yo de dentro de un año te lo agradecerá.', 'No tiene que ser perfecto, tiene que ser hoy.'];
   const el = document.createElement('div'); el.id = 'splash';
   el.innerHTML = `<div class="sp-stage"><div class="sp-shadow"></div><div class="sp-g" id="spG"></div></div>
