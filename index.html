@@ -414,6 +414,17 @@ body[data-theme=lavanda]{--bg1:#ddd3f6;--bg2:#f7f4ff;--bg3:#e8dcf8}
 .att-file{padding:5px 9px;border-radius:10px;background:rgba(255,255,255,.25);font-size:13px}
 .pb-kv{display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:600;margin-top:2px}
 
+/* ---------- Pantalla de carga (gorila) ---------- */
+#splash{position:fixed;inset:0;z-index:99999;background:#dce6f8;color:#161a24;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;transition:opacity .28s ease;touch-action:manipulation}
+#splash.out{opacity:0;pointer-events:none}
+#splash .sp-stage{position:relative;width:min(52vw,205px);aspect-ratio:300/428;margin-bottom:4px}
+#splash .sp-g{position:absolute;inset:0;background-repeat:no-repeat}
+#splash .sp-shadow{position:absolute;left:12%;right:12%;bottom:-1%;height:3.5%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(22,26,36,.22),rgba(22,26,36,0) 70%)}
+#splash .sp-bar{width:min(64vw,260px);height:12px;border-radius:99px;background:rgba(22,26,36,.12);overflow:hidden}
+#splash .sp-bar>i{display:block;height:100%;width:0;border-radius:99px;background:#161a24}
+#splash .sp-pct{font:700 15px/1 var(--font-display,system-ui);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+#splash .sp-q{max-width:270px;text-align:center;font:600 15.5px/1.35 var(--font-display,system-ui);color:#3a4256;min-height:42px}
+
 </style>
 </head>
 <body>
@@ -2177,6 +2188,47 @@ function sleepPerfHTML() {
   } else lines.push(`<span class="sp-n">Gimnasio: ${need(MIN, fg.length, fb.length)}</span>`);
   return `<section class="card sp-card"><h2>Sueño y rendimiento</h2>${lines.map(l => `<p>${l}</p>`).join('')}<p class="sp-n">Son tendencias con tus propios datos, no una prueba: cuantos más entrenos, más fiables.</p></section>`;
 }
+
+/* ---------- Pantalla de carga: un gorila levanta un plátano (animación de fotogramas) ---------- */
+(function () {
+  const forced = /[?&]splash=1/.test(location.search);
+  let seen = false; try { seen = !!sessionStorage.getItem('splash.seen'); } catch (e) { }
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!forced && (seen || still || navigator.webdriver)) return;          // solo al abrir la app de cero
+  try { sessionStorage.setItem('splash.seen', '1'); } catch (e) { }
+  const SHEET = 'gorila.webp', N = 54, COLS = 9, ROWS = 6, TARGET = 3000, MAXW = 6500;
+  const QUOTES = ['Hoy pesa más, mañana pesará menos.', 'Un 10K empieza con el primer kilómetro.', 'La constancia le gana al talento.', 'Cada serie cuenta.', 'Descansa, repite, mejora.', 'Lo difícil era abrir la app. Ya está.', 'Fuerte como un gorila, flexible como un plátano.', 'Tu yo de dentro de un año te lo agradecerá.', 'No tiene que ser perfecto, tiene que ser hoy.'];
+  const el = document.createElement('div'); el.id = 'splash';
+  el.innerHTML = `<div class="sp-stage"><div class="sp-shadow"></div><div class="sp-g" id="spG"></div></div>
+    <div class="sp-bar"><i id="spFill"></i></div><div class="sp-pct" id="spPct">0%</div><div class="sp-q">${QUOTES[Math.floor(Math.random() * QUOTES.length)]}</div>`;
+  document.body.appendChild(el);
+  const g = el.querySelector('#spG'), fill = el.querySelector('#spFill'), pct = el.querySelector('#spPct');
+  let done = false, started = false, t0 = 0;
+  const remove = () => { el.classList.add('out'); setTimeout(() => el.remove(), 320); };
+  const finish = () => { if (done) return; done = true; pose(1); setTimeout(remove, 350); };
+  function pose(p) {
+    const f = Math.min(N - 1, Math.round(p * (N - 1))), c = f % COLS, r = Math.floor(f / COLS);
+    g.style.backgroundPosition = `${c / (COLS - 1) * 100}% ${r / (ROWS - 1) * 100}%`;
+    const v = Math.round(p * 100); fill.style.width = v + '%'; pct.textContent = v + '%';
+  }
+  el.addEventListener('click', finish);
+  const img = new Image();
+  img.onerror = remove;                                      // si falta gorila.webp, no se bloquea la app
+  img.onload = () => {
+    g.style.backgroundImage = `url(${SHEET})`; g.style.backgroundSize = `${COLS * 100}% ${ROWS * 100}%`; pose(0);
+    started = true; t0 = performance.now(); requestAnimationFrame(frame);
+  };
+  img.src = SHEET;
+  const tStart = performance.now();
+  function frame(now) {
+    if (done) return;
+    const ready = window.__appReady, p = Math.min((now - t0) / TARGET, ready ? 1 : .92);   // si faltan datos, espera al 92 %
+    pose(p);
+    if ((p >= 1 && ready) || now - tStart > MAXW) return finish();
+    requestAnimationFrame(frame);
+  }
+  setTimeout(() => { if (!started) remove(); }, MAXW);
+})();
 
 /* ---------- Arranque ---------- */
 document.body.dataset.theme = lsGet('mi.theme') || 'niebla';
